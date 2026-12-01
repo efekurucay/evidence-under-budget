@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this research repository and indicate that the manuscript is a research draft."
+title: "Evidence Under Budget"
+type: software
+authors:
+  - family-names: "Kuruçay"
+    given-names: "Yahya Efe"
+repository-code: "https://github.com/efekurucay/evidence-under-budget"
+url: "https://efekurucay.github.io/evidence-under-budget/"

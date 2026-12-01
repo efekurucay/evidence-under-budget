@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Local inference configuration optimizer</title>
+<style>
+  :root { color-scheme: dark; --bg: #101820; --surface: #19252e; --line: #344650; --ink: #f1f6f7;
+          --muted: #b4c4cc; --accent: #a9f4ce; --warn: #ffca9f; font: 16px/1.52 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  main { width: min(1180px, 100% - 48px); margin: 44px auto 56px; }
+  header { padding-bottom: 25px; border-bottom: 1px solid var(--line); }
+  .metadata { color: var(--accent); font: 13px/1.5 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { max-width: 850px; font-size: clamp(30px, 5vw, 59px); letter-spacing: -.05em; line-height: 1.04; margin: 8px 0 12px; }
+  h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -.025em; }
+  p { color: var(--muted); margin: 0; }
+  form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 24px 0 14px; }
+  label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+  input, button { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  input { padding: 9px 11px; min-width: 0; width: 100%; font-variant-numeric: tabular-nums; }
+  button { padding: 7px 12px; cursor: pointer; font-size: 14px; }
+  button:hover { border-color: var(--accent); }
+  :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 25px; }
+  #outcome { padding: 18px 22px; border: 1px solid var(--line); border-left: 4px solid var(--accent);
+             border-radius: 9px; background: var(--surface); margin-bottom: 28px; }
+  #outcome.unavailable { border-left-color: var(--warn); }
+  #winner { margin: 3px 0 6px; font-size: clamp(19px, 3vw, 30px); line-height: 1.16; }
+  .table-wrap { overflow-x: auto; margin: 12px 0 24px; border: 1px solid var(--line); border-radius: 9px; }
+  table { border-collapse: collapse; min-width: 840px; width: 100%; font-variant-numeric: tabular-nums; text-align: left; }
+  th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  thead { background: var(--surface); color: var(--muted); font-size: 13px; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  tbody tr.selected { background: #203b35; }
+  tbody th { font-size: 14px; font-weight: 550; }
+  .good { color: var(--accent); }
+  .bad { color: var(--warn); }
+  .fine { font-size: 14px; margin-top: 8px; }
+  @media (max-width: 660px) {
+    main { width: calc(100% - 30px); margin-top: 25px; }
+    form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="metadata">CSE 413 / Yahya Efe Kuruçay</div>
+    <h1>Local inference configuration optimizer</h1>
+    <p>Choose one measured Gemma configuration for a session under memory and latency limits.</p>
+  </header>
+  <form id="constraints" aria-label="Session constraints">
+    <label>Process RSS limit (GiB)<input name="memory" type="number" min="0.01" step="any" value="8" required></label>
+    <label>Request p95 limit (s)<input name="p95" type="number" min="0.01" step="any" value="10" required></label>
+    <label>Expected requests<input name="requests" type="number" min="1" max="1000000" step="1" value="5" required></label>
+    <label>Session mean limit (s/request)<input name="mean" type="number" min="0.01" step="any" value="0.50" required></label>
+  </form>
+  <div class="presets" aria-label="Presets at 0.50 seconds per request">
+    <button type="button" data-requests="1">1 request at 0.50 s</button>
+    <button type="button" data-requests="5">5 requests at 0.50 s</button>
+    <button type="button" data-requests="25">25 requests at 0.50 s</button>
+  </div>
+  <section id="outcome" aria-live="polite">
+    <div class="metadata" id="eligible"></div>
+    <h2 id="winner"></h2>
+    <p id="explanation"></p>
+  </section>
+  <h2>Measured candidates</h2>
+  <p>Filters use the recorded values at full precision. Selection maximizes measured development accuracy, with lower session mean breaking ties.</p>
+  <div class="table-wrap" tabindex="0" aria-label="All measured configurations">
+    <table>
+      <thead><tr><th scope="col">Model</th><th scope="col">Context</th><th scope="col">GPU layers</th>
+        <th scope="col">Accuracy</th><th scope="col">RSS</th><th scope="col">p95</th>
+        <th scope="col">Session mean</th><th scope="col">Limits exceeded</th></tr></thead>
+      <tbody id="candidates"></tbody>
+    </table>
+  </div>
+  <p class="fine">Session mean = measured request mean + one measured load time / expected requests.</p>
+  <p class="fine">Replay of 18 development configurations on the original workstation. RSS covers the measured process. Accuracy, startup times and thresholds are specific to those measurements.</p>
+</main>
+<script src="measurements.js"></script>
+<script src="optimizer.js"></script>
+<script>
+  const form = document.querySelector("#constraints");
+  const body = document.querySelector("#candidates");
+  const outcome = document.querySelector("#outcome");
+  const eligible = document.querySelector("#eligible");
+  const title = document.querySelector("#winner");
+  const explanation = document.querySelector("#explanation");
+  const percent = value => (value * 100).toFixed(2) + "%";
+  const seconds = value => value.toFixed(3) + " s";
+  const model = row => row.id.split("-")[2];
+
+  function addRow(result, selected) {
+    const row = document.createElement("tr");
+    row.classList.toggle("selected", result === selected);
+    const columns = [
+      model(result), result.context.toLocaleString("en"), result.gpu_layers === -1 ? "Full" : result.gpu_layers,
+      percent(result.quality), (result.peak_rss_bytes / gib).toFixed(3) + " GiB",
+      seconds(result.p95_seconds), seconds(result.amortized), result.failed.join(", ") || "Within limits",
+    ];
+    columns.forEach((value, index) => {
+      const cell = document.createElement(index === 0 ? "th" : "td");
+      if (index === 0) cell.scope = "row";
+      if (index === columns.length - 1) cell.className = result.failed.length ? "bad" : "good";
+      cell.textContent = value;
+      row.append(cell);
+    });
+    body.append(row);
+  }
+
+  function update() {
+    body.replaceChildren();
+    if (!form.checkValidity()) {
+      outcome.classList.add("unavailable");
+      eligible.textContent = "Constraints";
+      title.textContent = "Enter four valid limits";
+      explanation.textContent = "Expected requests must be a positive whole number.";
+      return;
+    }
+    const limits = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, Number(value)]));
+    const results = solve(measured.configs, limits);
+    const feasible = results.filter(row => !row.failed.length);
+    const selected = feasible[0];
+    const maxRequests = Number(form.elements.namedItem("requests").max);
+    outcome.classList.toggle("unavailable", !selected);
+    eligible.textContent = feasible.length + " of " + results.length + " feasible";
+    if (selected) {
+      const horizon = minimumRequests(selected, limits.mean);
+      title.textContent = model(selected) + " · " + selected.context.toLocaleString("en") + " tokens · "
+        + (selected.gpu_layers === -1 ? "Full GPU offload" : selected.gpu_layers + " GPU layers");
+      explanation.textContent = percent(selected.quality) + " measured accuracy · "
+        + selected.amortized.toFixed(6) + " s/request · Needs at least " + horizon
+        + (horizon === 1 ? " request" : " requests") + " at this mean limit.";
+      const next = nextAccuracyThreshold(results, selected, limits.mean, maxRequests);
+      if (next) explanation.textContent += " Higher measured accuracy of " + percent(next.quality)
+        + " becomes feasible at " + next.requests.toLocaleString("en") + " requests.";
+    } else {
+      title.textContent = "No measured configuration fits";
+      const horizons = results.filter(row => !row.failed.includes("RSS") && !row.failed.includes("p95"))
+        .map(row => minimumRequests(row, limits.mean)).filter(value => value !== null && value <= maxRequests);
+      explanation.textContent = horizons.length
+        ? "At these RSS, p95 and mean limits, a measured option first becomes feasible at " + Math.min(...horizons) + " requests."
+        : "No measured option meets all three limits within the supported session lengths.";
+    }
+    results.forEach(result => addRow(result, selected));
+  }
+
+  form.addEventListener("input", update);
+  form.addEventListener("submit", event => event.preventDefault());
+  document.querySelectorAll("button[data-requests]").forEach(button => {
+    button.addEventListener("click", () => {
+      for (const [name, value] of Object.entries({ memory: 8, p95: 10, mean: 0.50, requests: button.dataset.requests })) {
+        form.elements.namedItem(name).value = value;
+      }
+      update();
+    });
+  });
+  verifySessionChecks(measured);
+  update();
+</script>
+</body>
+</html>

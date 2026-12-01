@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A reproducible study of evidence selection under token budgets for small local language models.">
+  <meta property="og:title" content="Evidence Under Budget">
+  <meta property="og:description" content="An independent research project on which sources make it into a small reader’s context.">
+  <meta name="theme-color" content="#f6f3eb">
+  <title>Evidence Under Budget</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="shell masthead">
+    <a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> Evidence Under Budget</a>
+    <nav aria-label="Main navigation">
+      <a href="#findings">Findings</a>
+      <a href="course/">Course</a>
+      <a href="https://github.com/efekurucay/evidence-under-budget">GitHub ↗</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="kicker">Independent research by Yahya Efe Kuruçay</p>
+        <h1 id="title">Evidence<br>Under <em>Budget</em></h1>
+        <p class="lede">What should a small local language model read when its context has a fixed token budget?</p>
+        <div class="actions">
+          <a class="button" href="paper/paper.pdf">Read the research draft <span aria-hidden="true">↗</span></a>
+          <a class="inline" href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce">Reproduce the checks <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <figure class="diagram">
+        <div class="figure-title">How the study compares selectors</div>
+        <div class="flow">
+          <div class="flow-label">Candidate passages</div>
+          <div class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="arrow" aria-hidden="true">↓</div>
+          <div class="budget">
+            <div class="flow-label">Selections under the same token budget</div>
+            <div class="budget-row"><span>Ranking</span><div class="blocks muted" aria-hidden="true"><i></i><i></i><i></i></div></div>
+            <div class="budget-row"><span>Exact optimizer</span><div class="blocks accent" aria-hidden="true"><i></i><i></i><i></i></div></div>
+          </div>
+          <div class="arrow" aria-hidden="true">↓</div>
+          <div class="flow-label reader">Same local reader</div>
+        </div>
+        <figcaption>Compare which evidence survives selection and whether the reader uses it.</figcaption>
+      </figure>
+    </section>
+    <section class="section findings" id="findings" aria-labelledby="findings-title">
+      <div>
+        <p class="kicker">Research findings</p>
+        <h2 id="findings-title">What reaches the answer?</h2>
+        <p>Exact selection can improve the chosen objective. The experiments expose a separate problem: a reader may still miss part of an answer or lose an important qualifier.</p>
+        <p>None of the tested selector changes established an answer-quality improvement over its matching baseline.</p>
+      </div>
+      <figure class="chart">
+        <figcaption>Complete answers in a paired reader-size diagnostic</figcaption>
+        <div class="bar-row"><span>E2B</span><span class="bar" style="--fill:45%" aria-hidden="true"></span><strong>18 / 40</strong></div>
+        <div class="bar-row"><span>E4B</span><span class="bar" style="--fill:47.5%" aria-hidden="true"></span><strong>19 / 40</strong></div>
+        <p>Automated agreement on the same 40 exposed development cases. <a href="https://github.com/efekurucay/evidence-under-budget/blob/main/docs/reader-comparison.md">Read the diagnostic notes ↗</a></p>
+      </figure>
+    </section>
+    <section class="section artifacts" aria-labelledby="artifacts-title">
+      <div>
+        <p class="kicker">Research artifacts</p>
+        <h2 id="artifacts-title">Read, cite and reproduce</h2>
+      </div>
+      <ul class="artifact-list">
+        <li><a href="paper/paper.pdf"><strong>Research draft</strong><span>Methods, evidence and limitations <b aria-hidden="true">↗</b></span></a></li>
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce"><strong>Solver code and checks</strong><span>Compare both selectors with exhaustive search <b aria-hidden="true">↗</b></span></a></li>
+        <li><a href="course/"><strong>CSE 413 course materials</strong><span>Report, slides and offline configuration demo <b aria-hidden="true">→</b></span></a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <span>Yahya Efe Kuruçay</span>
+    <a href="https://github.com/efekurucay/evidence-under-budget/blob/main/CITATION.cff">Citation information ↗</a>
+  </footer>
+</body>
+</html>

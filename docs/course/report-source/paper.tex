@@ -1,0 +1,447 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,url}
+\input{output/metrics.tex}
+\input{output/fresh-metrics.tex}
+\title{Measured Configuration Optimization for Local Language Models:\\Quality, Context and GPU Offload under Resource Constraints}
+\author{\IEEEauthorblockN{Yahya Efe Kuru\c{c}ay}\IEEEauthorblockA{Optimization Term Project}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Local language-model applications require deployment settings that meet resource
+budgets while retaining useful answer quality. This work formulates model,
+context allocation and GPU-layer selection as a constrained finite black-box
+optimization problem. We implement an isolated measurement pipeline, an exact
+measured-domain selector, and six budgeted search policies, including separate
+constraint models and a cost-aware structured surrogate. The
+study evaluates eighteen configurations of two quantized model artifacts on
+an Apple M5 computer with 16 GiB unified memory. Three synthetic tasks cover
+English record retrieval, Turkish payment aggregation, and Turkish evidence-field
+extraction. Native model chat templates, deterministic labels, whole-record
+context truncation and native offload logs support an auditable comparison.
+Thirty-six development cases determine the configuration; seventy-two new cases
+with three timing passes assess the frozen selection and a predefined baseline.
+The selected configuration achieves \TestAccuracy{} held-out normalized accuracy
+with \TestLatency{} seconds p95 inference latency. We quantify case-level
+uncertainty, distinguish missing evidence from model errors, and compare search
+cost through explicitly labeled offline replay. An exploratory extension checks
+the exact selector against a mixed-integer solver, charges one model load per
+session, and validates two fixed settings on rewritten task templates. Model
+selection remains fixed within a session. The selected model's accuracy falls
+to \FreshAccuracy{} on the rewritten templates, exposing workload sensitivity.
+A tested Tiro integration exposes
+host-bound recommendations and partial offload settings. The results support
+workload-specific configuration selection, while remaining limited by synthetic
+data, two artifacts, one device, and process-RSS memory accounting.
+\end{abstract}
+\begin{IEEEkeywords}
+constrained optimization, local language models, GPU offload, black-box search,
+configuration selection, reproducible evaluation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Running a language model locally replaces a remote service dependency with a
+deployment decision. A desktop application must choose weights, an input-context
+budget and an allocation of work between CPU and GPU. A larger model need not
+be the best feasible choice, and allocating a larger context is useful only
+when the application actually supplies additional relevant information. A
+configuration can be accurate yet too slow for the intended interaction.
+
+Tiro provides the motivating application: a local document assistant whose
+runtime already supports model selection, context configuration and accelerated
+inference. The production runtime can enlarge context or fall back to CPU to
+keep requests running. These behaviors are useful operationally but confound
+controlled comparisons unless they are detected. This project implements an
+independent experiment runner and transfers its validated measurements back to
+the application as a recommendation profile.
+
+The contributions are: (1) an explicit constrained optimization model;
+(2) a reproducible bilingual workload and controlled inference protocol;
+(3) measured comparisons of exhaustive and budgeted search with auditable
+resource costs; (4) a held-out assessment with clustered uncertainty estimates;
+and (5) a tested application path for displaying measured recommendations and
+specifying partial offload. An exploratory extension adds separate constraint
+models, cost-aware acquisition, solver verification and a fixed-session loading
+constraint. We do not claim new optimization theory or legal
+reasoning capability. The purpose is to connect a computer-engineering decision
+to a defensible optimization and evaluation procedure.
+
+\section{Related Work}
+LaTune combines parameter selection, historical configuration transfer and
+resource-aware configuration selection; its public implementation targets
+throughput and uses a saved Pareto set at runtime \cite{latune}. FlexGen uses
+a profiled cost model and linear programming for tensor placement across GPU,
+CPU and disk \cite{flexgen}. Its large-batch throughput setting differs from
+our low-concurrency quality objective. Neither paper's reported speedups are
+assumed to transfer to Apple unified memory. Current llama.cpp auto-fit also
+adjusts runtime parameters to projected available device memory \cite{fit};
+memory fitting alone does not establish task quality or latency feasibility.
+
+FrugalGPT studies model cascades trading accuracy against inference cost
+\cite{frugal}. Here a session retains one model: local reload and residency
+costs make per-query switching a separate optimization problem. LongLLMLingua
+uses question-aware prompt compression \cite{compression}; it motivates future
+context-selection comparisons, but our measured protocol preserves prefix
+truncation to avoid conflating prompt-policy and configuration changes.
+
+Bergstra and Bengio show why random search is a useful hyperparameter-search
+baseline \cite{random}. Their training-setting study motivates a transparent
+baseline here, but inference configuration has different costs and explicit
+resource feasibility. Gardner et al. develop Bayesian optimization with
+inequality constraints \cite{gardner}. Our original surrogate is simpler: it predicts
+a penalized utility with a fixed kernel and an exploration bonus, rather than
+fitting calibrated distributions for each constraint. Consequently its
+uncertainty score must not be interpreted as a feasibility probability.
+
+Hyperband allocates resources adaptively across configurations \cite{hyperband}.
+We use full-workload configuration evaluations and do not implement Hyperband
+or claim early-stopping savings. A future multi-fidelity study could evaluate
+whether small task subsets reliably rank these deployment settings. Such a
+claim would require accounting for subset bias and variable request costs.
+
+Liu et al. study how models use information at different context positions,
+including key-value retrieval \cite{middle}. This motivates varying evidence
+positions and explicitly recording whether truncation retained the target
+record. Our documents and context windows are much smaller; this is not a
+replication of long-context capability evaluations. The local runtime is
+llama-cpp-python \cite{runtime}. Exact model artifacts, native templates and
+runtime versions are recorded so that configuration names cannot silently
+substitute for reproducible identities.
+
+\section{Problem Formulation}
+Let $m\in\mathcal M$ identify a GGUF artifact including quantization,
+$c\in\mathcal C$ the allocated context tokens and $g\in\mathcal G$ the
+requested GPU-layer count. Here
+\begin{align}
+\mathcal C&=\{512,1024,2048\},\\
+\mathcal G&=\{0,16,\mathrm{all}\},\quad |\mathcal M|=2.
+\end{align}
+The decision domain $\mathcal X=\mathcal M\times\mathcal C\times\mathcal G$
+contains eighteen configurations. For a development workload $D$, define
+\begin{equation}
+\widehat Q(x)=\frac{1}{|D|}\sum_{d\in D}\mathbf 1\{N(y_{x,d})=a_d\},
+\end{equation}
+where $a_d$ is the generated answer and $N$ is the fixed normalization rule.
+Each task contributes twelve cases, so the overall mean equally weights the
+three tasks. The deployed decision solves
+\begin{align}
+\max_{x\in\mathcal X}\quad&\widehat Q(x)\\
+\text{subject to}\quad&\widehat M(x)\leq8\text{ GiB},\\
+&\widehat T_{.95}(x)\leq10\text{ s}.
+\end{align}
+Here $\widehat M$ is peak process RSS and $\widehat T_{.95}$ is the
+nearest-rank 95th percentile of timed inference calls. Both limits were fixed
+before the development sweep. Failed or incomplete configurations are
+infeasible. Quality ties favor lower p95 latency and then lower RSS; an empty
+feasible set yields no recommendation.
+
+Before profiling, this is an expensive, discrete black-box problem with no
+convexity assumption. After profiling it is equivalent to binary linear
+selection: maximize $\sum_i Q_i z_i$ subject to $\sum_i z_i=1$,
+$\sum_i M_i z_i\leq M_{\max}$, $\sum_i T_i z_i\leq T_{\max}$ and
+$z_i\in\{0,1\}$. Because only one configuration is chosen, direct filtering
+and maximization solve the measured problem in $O(|\mathcal X|)$ time without
+a general integer-programming solver. Profiling, not selection, dominates cost.
+The optimum refers to the measured domain and workload; it is not a statement
+about all models or population performance.
+
+\section{Methods}
+\subsection{Exhaustive reference and random search}
+The exhaustive sweep measures every candidate and gives the empirical oracle.
+Random search visits a seeded permutation without replacement, retaining the
+best feasible observation. For each budget, regret is the oracle's measured
+quality minus the incumbent quality. When no feasible incumbent exists, regret
+is undefined; feasible-discovery rate is reported separately rather than
+assigning an arbitrary zero-quality result.
+
+\subsection{Incumbent-neighborhood search}
+Local search starts from the same seeded shuffled pool. Once it has a feasible
+incumbent, it prioritizes unseen configurations differing in exactly one of
+model, context or offload. If no unseen neighbor remains, it restarts from the
+remaining pool. This avoids re-evaluating configurations and reaches the
+exhaustive oracle at full budget. The neighborhood allows any alternative
+value of one coordinate; it is not restricted to adjacent context sizes.
+The method exploits local structure without assuming that quality or latency
+is monotone in context or offload.
+
+\subsection{Optimistic surrogate search}
+After three initial random observations, surrogate search maps the model to
+one-hot features, context to $\log_2(c/512)$ and offload to the ordinal code
+$\{0,0.5,1\}$. The latter is a search feature, not the fraction of model layers
+actually offloaded. We use
+\begin{equation}
+k(x,x')=\exp\left(-\tfrac12\|\phi(x)-\phi(x')\|_2^2\right).
+\end{equation}
+The observed utility is $u_i=Q_i$ for feasible candidates and $u_i=-1$ for
+infeasible candidates. With ridge $\lambda=0.05$, predictions and a heuristic
+variance are
+\begin{align}
+\mu(x)&=k_x^\top(K+\lambda I)^{-1}u,\\
+s^2(x)&=\max\{0,1-k_x^\top(K+\lambda I)^{-1}k_x\}.
+\end{align}
+The next candidate maximizes $\mu(x)+0.5s(x)$ among unseen points. Kernel and
+exploration parameters are fixed, not optimized using the test set. Penalizing
+infeasibility in a single surrogate is deliberately simple; it may discard
+useful information about constraint margins and need not outperform random
+search on this small domain.
+
+\subsection{Information and cost discipline}
+Acquisition receives only candidate metadata and already evaluated outcomes
+through an evaluation callback. Tests verify that each evaluation is paid once
+and that full-budget search recovers the reference. All methods are compared
+over 100 paired seeds. This is offline replay: the exhaustive profiling cost
+has already been incurred. Cumulative cost sums the actual elapsed worker
+times of visited configurations, including model loading and warm-up. Replay
+wall time is never presented as real inference-tuning time. The comparison
+quantifies discovery under frozen measurements, not online adaptation under
+new timing noise.
+
+\section{Experimental Setup}
+\subsection{Hardware, artifacts and execution}
+Experiments run on Apple M5 with 16 GiB unified memory and llama-cpp-python
+0.3.22. The two Q4\_K\_M artifacts are identified as Gemma-4-E2B and Gemma-4-E4B;
+the manifest pins their SHA-256 hashes. Native logs report 36 and 43 total
+offloadable layers respectively, including the output layer. Thus requesting
+16 layers represents a different fraction of the two models. The runtime's
+actual offload reports are saved and audited, including zero for CPU runs.
+
+Each candidate executes in a fresh subprocess with four CPU threads, batch
+size 256, flash attention requested, temperature zero, a fixed seed and at most
+24 output tokens. A separate smoke dataset checks the runner and provides a
+warm-up request. Smoke observations are rejected by the analysis pipeline.
+The full development workload is evaluated once per candidate. Configurations
+run serially in a seeded shuffled order; all timing and text outputs are saved.
+The runner does not enlarge context or retry a failed GPU initialization on
+CPU. Completed outputs are resumable but must match the frozen protocol and
+configuration identities. A one-hour timeout marks a candidate as failed.
+
+Request timing surrounds the completion call, including prefill and decoding,
+but excludes document preparation and external application overhead. Model-load
+time is separate. Hash verification can warm the filesystem cache, so loading
+results are not cold-start measurements. A 50 ms sampler records RSS and
+available system memory; the process RSS high-water mark defines the constraint.
+Native model, KV-cache and compute-buffer sizes are also retained in the
+offload audit. These allocated-buffer reports are not added to RSS because
+shared mappings can overlap. Neither measure is asserted to cover all Metal allocations. Background load,
+thermal conditions and scheduler effects are not fully controlled.
+
+\subsection{Tasks, scoring and context}
+The synthetic workload has three tasks. English lookup retrieves a six-digit
+code from a numbered record. Turkish aggregation adds two integer payments in
+a numbered file. Turkish evidence extraction identifies whether a specified
+record explicitly reports a defense-counsel signature. This last task tests
+field extraction, not whether a legal procedure is valid. No client records,
+human legal judgments or model-generated ground-truth labels are used.
+
+Documents contain eight or forty records. Targets appear at the beginning,
+middle or end. Two independently generated instances per task--length--position
+cell produce 36 development cases; four per cell produce 72 held-out cases.
+Independent random seeds prevent document overlap, but the template families
+are shared. Consequently the test estimates performance on new records from
+this controlled distribution, not out-of-domain or unseen-template performance.
+
+The GGUF-native Jinja chat template renders the user instruction and question,
+with thinking disabled where supported. A binary search finds the longest
+prefix of whole records fitting the fixed context after reserving 24 output
+tokens. The instruction and question are preserved. The prompt instructs the
+model to return UNKNOWN when the requested record is absent. Because the
+reference answer concerns the full document, such abstention is not counted
+as a correct answer, but is distinguished from an unsupported value.
+
+Normalization removes surrounding whitespace, quotation/backtick characters
+and periods, then case-folds the remaining string. Only a single
+integer, var, yok or unknown is accepted; explanations are not searched for
+an answer. Strict equality is retained as a secondary formatting measure.
+Evidence visibility and among-visible accuracy separate truncation failures
+from failures using retained information. This improves on the preserved pilot,
+where correct codes with trailing punctuation were counted as wrong. The
+expanded study changes several protocol elements, so its comparison with the
+pilot is not a causal ablation of chat templating alone.
+
+\subsection{Selection, baseline and uncertainty}
+The baseline is E2B with 2048 context and full GPU offload, fixed before the
+expanded sweep. It is deliberately a plausible strong deployment choice, not
+an intentionally slow CPU configuration. After development, the selected and
+baseline IDs are frozen. Only these distinct configurations run on test data,
+with three complete passes in separately shuffled case orders. The active
+selection is not changed after test inspection.
+
+Confidence intervals resample case IDs within each task 2000 times, retaining
+all three repeats in each sampled cluster. Paired differences use the same
+resampled IDs for selected and baseline runs. This avoids treating repeated
+deterministic answers as independent examples. The intervals describe the
+controlled task distribution conditional on the chosen model; they do not
+cover cross-device or across-day variability. Development constraint
+sensitivity is exploratory and does not replace the primary fixed budgets.
+
+\section{Results and Discussion}
+\subsection{Complete configuration sweep}
+Table~\ref{tab:all} reports all eighteen candidates. The labels encode model,
+context and requested offload; g-1 denotes full offload. Among-visible accuracy
+uses only requests whose target record survived truncation and may have a
+different denominator for each configuration. It must not replace full-task
+accuracy when comparing deployment utility.
+\begin{table}[ht]\centering\small
+\caption{Development measurements. Visible is accuracy among requests retaining
+the target record; GiB is peak process RSS.}\label{tab:all}
+\input{output/table.tex}
+\end{table}
+
+The measured sweep contains \DevRequests{} timed calls and totals
+\SweepSeconds{} worker seconds. Under the fixed budgets, the selected
+configuration is \texttt{\ChosenConfig}. Its development accuracy is
+\DevAccuracy{} and p95 latency is \DevLatency{} seconds. Figure~\ref{fig:tradeoff}
+shows the joint quality--latency observations. The saved Pareto set also checks
+RSS: a point is dominated only if another is no worse in all three objectives
+and strictly better in at least one. The 2-D projection alone cannot establish
+three-objective dominance.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\columnwidth]{output/pareto.pdf}
+\caption{Development quality and latency. Blue: E2B; orange: E4B. Cross:
+CPU; triangle: 16 layers; circle: full GPU. Marker area increases with context.
+The dashed line is the preset latency limit.}\label{fig:tradeoff}
+\end{figure}
+
+\subsection{Budgeted optimization}
+Figure~\ref{fig:search} compares conditional regret and interquartile ranges.
+Table~\ref{tab:search} reports selected budgets, feasible-discovery rates and
+cumulative profiling cost. Full-budget agreement with the exhaustive result is
+an implementation invariant, not evidence that a heuristic is superior.
+Any gain at low budgets is conditional on this domain and the fixed workload;
+the small domain can make complex search unnecessary.
+\SearchInterpretation{}
+\begin{figure}[ht]\centering
+\includegraphics[width=\columnwidth]{output/search.pdf}
+\caption{Mean feasible quality regret over 100 offline replays per policy.
+Shading is the interquartile range, not a confidence interval for task accuracy.}
+\label{fig:search}
+\end{figure}
+\begin{table}[ht]\centering\small
+\caption{Offline search replay. Cost sums measured worker seconds.}
+\label{tab:search}\input{output/search-table.tex}
+\end{table}
+
+\subsection{Held-out evaluation}
+The frozen selection obtains \TestAccuracy{} accuracy and \TestLatency{}
+seconds p95 latency on the test workload. Its task-stratified bootstrap
+accuracy interval is \AccuracyInterval{}, and the p95 interval is
+\LatencyInterval{} seconds. The measured test run \TestFeasibility{} the
+declared resource budgets. \BaselineComparison{}
+Table~\ref{tab:tasks} reports the task breakdown, including evidence visibility.
+The same-case repetitions assess timing and numerical repeatability; they do
+not multiply the number of independent documents.
+\begin{table}[ht]\centering\small
+\caption{Selected configuration on held-out tasks.}
+\label{tab:tasks}\input{output/task-table.tex}
+\end{table}
+
+Table~\ref{tab:errors} shows up to five failed independent cases from the first
+test pass. Displaying whether the target was visible prevents conflating a
+context-capacity failure with an arithmetic or extraction error. Examples are
+diagnostic observations, not a separate hand-selected evaluation set.
+\begin{table}[ht]\centering\small
+\caption{First-pass held-out error examples for the selected configuration.}
+\label{tab:errors}\input{output/errors-table.tex}
+\end{table}
+
+\subsection{Sensitivity and critical interpretation}
+Table~\ref{tab:sensitivity} varies the process-RSS and latency budgets using
+development data only. These exploratory results show which candidate the
+same selector would choose at other limits; no new test-set model selection
+is performed. The exploratory grid includes sub-second limits and a 3 GiB
+budget to expose latency transitions and infeasibility; the primary 8 GiB and
+10-second budgets remain unchanged. Resource limits can change feasibility even when answer quality
+is identical, making latency and memory tie-breaking operationally relevant.
+\begin{table}[ht]\centering\small
+\caption{Exploratory development-only budget sensitivity.}
+\label{tab:sensitivity}\input{output/sensitivity-table.tex}
+\end{table}
+
+Several interpretations require care. Larger contexts change both computation
+and evidence availability; improved scores need not imply better reasoning.
+GPU offload primarily changes execution placement, and quality differences
+should not automatically be attributed to GPU capability. A model can produce
+the correct information but violate formatting requirements, which is why the
+normalization rule is fixed and the raw output retained. Process RSS can behave
+non-monotonically with offload and context because mapped weights, caches and
+device allocations are accounted for differently. The experiment therefore
+does not establish a total-memory safety guarantee.
+
+\subsection{Application integration}
+Tiro now exposes a local recommendation endpoint backed by the measured
+development profile. The profile is checked against host identity, operating
+system and artifact SHA-256 values. Unavailable or changed model files are
+excluded. The settings screen can display the recommendation and its measured
+scope. The existing settings API additionally supports partial GPU-layer
+requests, returns the requested count and clears a previous layer override
+when the user switches model or performance mode. Tests cover infeasible
+budgets, stale artifacts, wrong-host profiles and settings persistence.
+
+The recommendation is informative rather than an implicit production change.
+Applying a configuration to a different task mix requires a representative
+profile. Production fallback and context growth still need to be monitored;
+otherwise the actual runtime may depart from the configuration that was
+measured. Keeping this boundary explicit makes the research artifact useful
+without presenting synthetic accuracy as application-level legal quality.
+
+\input{report/extension.tex}
+
+\section{Conclusion and Limitations}
+This work converts local inference deployment into a measured constrained
+optimization problem and implements the full path from labeled workload to
+audited recommendation. Exhaustive search supplies a finite-domain reference;
+random, local and surrogate policies expose the trade-off between measurement
+budget and discovered quality. Held-out cases and clustered uncertainty
+estimates prevent development scores or repeated calls from being mistaken
+for broad generalization evidence. Native offload logs and model hashes make
+the execution configuration inspectable.
+
+The main limits remain one device, two artifacts, synthetic bilingual templates,
+one development pass and process-RSS rather than complete accelerator-memory
+measurement. Both the original three test passes and the two fresh passes are
+within-session measurements, not independent hardware trials. Separate-constraint
+search improves discovery in the exploratory replay, but its advantage on a
+larger domain or new profiling noise is unproven. The template-shift accuracy
+decline limits deployment claims. Future work should add independently labeled application documents,
+broader unseen templates, multiple devices, separate accelerator-memory instrumentation
+and prospective online search. These additions should preserve the frozen
+protocol, failure reporting and held-out selection discipline used here.
+
+\section*{AI Assistance Disclosure}
+OpenAI Codex assisted with software implementation, literature discovery,
+experimental analysis and manuscript drafting. Measurements were executed
+locally; raw outputs, source code and verification checks are included.
+
+\begin{thebibliography}{10}
+\bibitem{latune} S. Zhong et al., ``LaTune: Lightweight and Adaptive Configuration
+Tuning for LLM Inference on Edge Devices,'' \emph{The Web Conference}, pp. 5404--5414, 2026,
+doi: 10.1145/3774904.3792382. Implementation consulted:
+\url{https://github.com/pkuaiweb/LaTune}
+\bibitem{flexgen} Y. Sheng et al., ``FlexGen: High-Throughput Generative Inference
+of Large Language Models with a Single GPU,'' \emph{ICML}, PMLR 202,
+pp. 31094--31116, 2023. \url{https://proceedings.mlr.press/v202/sheng23a.html}
+\bibitem{fit} ggml-org contributors, ``llama.cpp fit-params,'' software documentation,
+accessed Nov. 9, 2026. \url{https://github.com/ggml-org/llama.cpp/tree/master/tools/fit-params}
+\bibitem{frugal} L. Chen, M. Zaharia and J. Zou, ``FrugalGPT: How to Use Large
+Language Models While Reducing Cost and Improving Performance,''
+arXiv:2305.05176, 2023. \url{https://arxiv.org/abs/2305.05176}
+\bibitem{compression} H. Jiang et al., ``LongLLMLingua: Accelerating and Enhancing
+LLMs in Long Context Scenarios via Prompt Compression,'' \emph{ACL},
+pp. 1658--1677, 2024. \url{https://aclanthology.org/2024.acl-long.91/}
+\bibitem{random} J. Bergstra and Y. Bengio, ``Random Search for Hyper-Parameter
+Optimization,'' \emph{JMLR}, vol. 13, pp. 281--305, 2012.
+\url{https://www.jmlr.org/papers/v13/bergstra12a.html}
+\bibitem{gardner} J. Gardner et al., ``Bayesian Optimization with Inequality
+Constraints,'' \emph{ICML}, PMLR 32(2), pp. 937--945, 2014.
+\url{https://proceedings.mlr.press/v32/gardner14.html}
+\bibitem{hyperband} L. Li et al., ``Hyperband: A Novel Bandit-Based Approach to
+Hyperparameter Optimization,'' \emph{JMLR}, vol. 18, no. 185, pp. 1--52, 2018.
+\url{https://jmlr.org/papers/v18/16-558.html}
+\bibitem{middle} N. F. Liu et al., ``Lost in the Middle: How Language Models
+Use Long Contexts,'' arXiv:2307.03172, 2023.
+\url{https://arxiv.org/abs/2307.03172}
+\bibitem{runtime} A. Lenihan and contributors, ``llama-cpp-python,'' software.
+\url{https://github.com/abetlen/llama-cpp-python}
+\end{thebibliography}
+\end{document}

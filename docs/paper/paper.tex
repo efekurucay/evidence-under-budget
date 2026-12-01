@@ -1,0 +1,677 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,url,balance}
+\input{output/metrics.tex}
+\title{Budgeted Evidence Selection for Small Local Language Models}
+\author{\IEEEauthorblockN{Yahya Efe Kuru\c{c}ay}\IEEEauthorblockA{Research draft --- 9 November 2026}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Document assistants with small local language models must select evidence under
+a limited context budget. Solving a relevance or coverage objective exactly does
+not establish that the resulting context produces better answers. This study
+examines that distinction through sequential, auditable experiments on scientific
+question answering. We formulate calibrated evidence selection as a binary
+linear-fractional program, candidate retention as a cardinality-constrained
+linear program, and source-linked support selection as budgeted maximum coverage.
+Independently implemented dynamic programs are checked against enumeration and
+mixed-integer optimization. Three evaluation stages use \EvalPapers{} distinct
+papers, with development exposure and later reuse explicitly separated.
+Increasing retrieval depth recovers additional annotated evidence, but much of
+that evidence is lost during final selection. On a forty-paper same-extractor
+comparison, distinct coverage obtains \CCover{} percent answer token F1,
+versus \CCloud{} percent for direct cloud-assisted ranking, with the small local
+answer model held fixed. Exact quotations do not guarantee correct support
+relations, and minimum-cost substitutions can discard qualifiers or make evidence
+harder for the reader to use. A baseline-preserving development experiment tests
+this failure mechanism separately. A blinded, order-balanced model-judge diagnostic
+compares lexical preferences with semantic ratings. A subsequent five-case author
+review distinguishes equally incomplete answers from equally adequate ones.
+Later retry, candidate-expansion and utility-scoring experiments do not establish
+optimizer superiority.
+The contribution is a reproducible
+optimization case study and failure analysis, not a novel optimization algorithm
+or a demonstrated production accuracy improvement.
+\end{abstract}
+\begin{IEEEkeywords}
+integer optimization, maximum coverage, evidence selection, local language models,
+retrieval-augmented generation, reproducibility
+\end{IEEEkeywords}
+
+\section{Introduction}
+A document assistant can retain one local language model throughout a session
+while changing the evidence supplied for each question. This exposes an
+optimization problem without repeatedly loading different model weights:
+which paragraphs should occupy a fixed input budget? The motivating application,
+Tiro, uses retrieval and reranking before local generation. Its limited context
+makes evidence selection relevant, but a small reader also makes the usefulness
+of a passage dependent on how explicitly it presents the answer.
+
+Three quantities must be distinguished. \emph{Candidate recall} asks whether
+necessary evidence enters the retrieved pool. \emph{Context selection} asks
+whether that evidence survives the final budget. \emph{Reader performance} asks
+whether the selected text leads to an adequate answer. A selector may improve
+one quantity without improving the next. A stronger external model may improve
+the evidence analysis even when the optimization rule adds no value.
+
+This study asks whether exact optimization of explicit proxy objectives helps
+a fixed small local reader, and how to attribute any improvement. We examine
+calibrated relevance, query-expanded candidate retention, and distinct support
+coverage. The latter includes a baseline using the same external analysis but a
+simpler selection rule, preventing the cloud model's contribution from being
+misreported as the optimizer's contribution. A subsequent development-only
+intervention retains a strong baseline context and optimizes additions.
+
+The contributions are: (1) explicit formulations with independently implemented
+and reference-verified solvers; (2) frozen protocols, paper-disjoint evaluations,
+raw inference records, and same-extractor controls; and (3) a source-level account
+of why exact optimization can fail for a small reader. We report negative
+results and qualify lexical answer metrics. This is a selection-stage case study,
+not a reproduction of Tiro's entire agent or a claim of new combinatorial theory.
+
+\section{Related Work}
+QASPER provides scientific questions, answers, and supporting evidence written
+by human annotators \cite{qasper}. Its paper-level evidence makes it useful for
+separating retrieval and selection failures. Our filtered within-paper sample
+is not the full benchmark, and prior model exposure to the dataset is unknown.
+
+Query2doc expands queries with language-model-generated pseudo-documents
+\cite{query2doc}. MMLF combines generated subqueries and passages using reciprocal
+rank fusion \cite{mmlf}. Consequently, generating alternative queries and fusing
+their rankings is established. Our short-query fusion baseline is a component
+comparison, not a reproduction of either complete system.
+
+Xie et al. study sub-question coverage for RAG evaluation and optimization
+\cite{subquestions}. GeoRAG frames context construction as information-demand
+coverage and uses a facility-location objective \cite{georag}. Tu et al. predict
+document--subquestion coverage and perform marginal-coverage selection, while
+separately examining how evidence reaches generated answers \cite{des}. These
+are close precedents: coverage, decomposition, and the distinction between
+retrieval quality and answer quality are not new claims of this work. Our
+experiment instead uses a small exact solver, source-checked quotations, and a
+same-analysis comparator on a fixed local reader. We do not reproduce or claim
+superiority over these published systems.
+
+Extractive compression also has close precedents. EXIT classifies sentences
+in document context~\cite{exit}; LongLLMLingua studies question-aware compression
+and key-information density and position~\cite{longllmlingua}. Our later local
+span experiment uses a simpler lexical utility and contiguous windows. It does
+not reproduce their trained components or claim superiority over either method.
+
+Automated answer judges introduce position, verbosity and self-preference
+concerns~\cite{judge}. Our post-hoc diagnostic hides method names, reverses
+answer order and checks source quotations, while treating model agreement as
+a diagnostic rather than human-validated correctness.
+
+The fractional stage uses Dinkelbach's established nonlinear fractional
+programming approach \cite{dinkelbach}. Knapsack and coverage are standard
+optimization structures; their application requires justification of the proxy
+and constraints, rather than only a proof that the solver is correct.
+
+GiraffeGraph research software records source identities, quotations, and
+offsets alongside relations \cite{giraffe}. Its source-linked representation
+inspired earlier prototypes and the independent support records here. We reuse
+neither its extraction engine nor its data or human review decisions. The
+project is author-associated software, not independent validation of this study.
+
+\section{Problem Formulation}
+Let $P=\{1,\ldots,n\}$ be the candidate paragraphs for a question $q$, $c_i>0$
+the integer token cost of paragraph $i$ including its source label and heading,
+and $x_i\in\{0,1\}$ its selection indicator. All final contexts obey
+\begin{equation}
+ \sum_{i=1}^{n}c_i x_i\le B. \label{eq:budget}
+\end{equation}
+We additionally retokenize the complete serialized context, because additive
+piece costs need not equal concatenated tokenization. The default evidence
+budget is $B=1024$, distinct from the full chat-window limit.
+
+\subsection{Calibrated Fractional Evidence Objective}
+Let $p_i$ be a monotonically calibrated relevance probability and
+$P_q=\sum_i p_i$. Stage A solves
+\begin{equation}
+ \max_x\ \frac{2\sum_i p_i x_i}{\sum_i x_i+P_q}
+ \quad\text{subject to (\ref{eq:budget}).} \label{eq:fractional}
+\end{equation}
+For $P_q=0$ we return the empty set. This is a binary linear-fractional program.
+The ratio uses expected counts; it is \emph{not} the mathematical expectation of
+random F1. Its denominator estimates relevant mass only within the pool.
+Calibration labels use the union of valid evidence references, whereas evaluation
+uses the best individual reference, a disclosed objective mismatch.
+
+\subsection{Candidate Retention}
+For rankings $r_j(i)$ produced by the original question and three alternatives,
+define $v_i=\sum_j(60+r_j(i))^{-1}$. Let $A$ be the original top 20 BM25
+paragraphs. The anchored candidate selector solves
+\begin{equation}
+ \max_x\sum_i v_ix_i,\qquad \sum_i x_i\le40,\quad x_i=1\ (i\in A).
+ \label{eq:candidates}
+\end{equation}
+This easy modular cardinality problem is solved exactly by retaining $A$ and
+sorting remaining values. Its LP relaxation has integral extreme points. The
+retention guarantee applies to pool membership, not subsequent reranking or
+reader correctness. Equal-depth BM25 and unanchored fusion are necessary controls.
+
+\subsection{Distinct Support Coverage}
+A cloud model predicts at most $m=8$ answer-support units. A proposed relation
+$a_{ij}=1$ survives only if its paragraph ID is in the pool and a quoted string
+of at least 12 characters occurs literally in the supplied source prefix.
+Let $y_j\in\{0,1\}$ indicate coverage. Stage C solves
+\begin{align}
+ \max_{x,y}\quad &\sum_{j=1}^{m}y_j \label{eq:coverage}\\
+ \text{subject to}\quad &\sum_i c_ix_i\le B,\nonumber\\
+ &y_j\le\sum_i a_{ij}x_i\quad(j=1,\ldots,m).\nonumber
+\end{align}
+Among equal-coverage solutions, we minimize token cost. Units have equal weights.
+This is budgeted maximum coverage, NP-hard in general, but the small unit bound
+permits exact state enumeration. The additive control replaces the objective by
+$\sum_i x_i\sum_j a_{ij}$ and therefore rewards repeated support.
+
+Source presence does not establish entailment, distinctness, completeness, or
+usefulness to the small reader. Two paragraphs assigned to the same unit may
+differ in qualifiers or how directly they state a conclusion. Thus the intended
+semantic interpretation is stronger than what the implemented validation proves.
+
+\subsection{Protected Context Extension}
+To test losses caused by substitution, let $S_0$ be the already feasible
+cloud-top-three context and add
+\begin{equation}
+ x_i=1\qquad \text{for every }i\in S_0. \label{eq:protected}
+\end{equation}
+The objective remains (\ref{eq:coverage}) with the same budget and cost tie-break.
+The empty augmentation is feasible. Every baseline paragraph is retained, but
+new text or changed positions can still change the reader's answer. This is a
+development intervention, not a guarantee of monotone answer quality.
+
+\subsection{Local Source-Span Variants}
+A second development experiment assigns each of the ten locally reranked
+paragraphs a set $V_p$ of source-offset variants: the whole paragraph, one
+sentence, or a sentence with its immediate predecessor and successor.
+Let $x_{pv}\in\{0,1\}$ select a variant. We solve
+\begin{equation}
+\begin{split}
+\max_x\;&\sum_{p,v}u_{pv}x_{pv},\\
+\text{subject to }&\sum_v x_{pv}\leq1\quad(\forall p),\\
+&\sum_{p,v}x_{pv}\leq5,\quad\sum_{p,v}c_{pv}x_{pv}\leq384.
+\end{split}
+\end{equation}
+Utility is reciprocal one-based BGE rank times the fraction of paragraph
+sentence salience retained. Salience is $1+\max(0,\mathrm{BM25}(s,q))$, normalized
+within each paragraph. This is a lexical proxy, not predicted correctness.
+Costs include source labels, headings and a four-token per-block reserve;
+concatenated contexts are separately retokenized. A multiple-choice knapsack DP
+processes one paragraph group at a time with states for token cost and selected
+group count, maximizing utility and breaking ties by lower cost. It takes
+$O(BK\sum_p|V_p|)$ transitions, with $K=5$. The implementation is checked against
+100 seeded enumeration/MILP instances. Windows preserve contiguous source text
+but cannot guarantee that all conditions or referents are retained.
+
+\section{Method and Verification}
+\subsection{Exact Solvers}
+For (\ref{eq:fractional}), a Dinkelbach iteration with ratio $\lambda$ solves
+the knapsack subproblem with item values $2p_i-\lambda$. The constant
+$-\lambda P_q$ is restored when computing the residual. An independently
+implemented integer-budget dynamic program solves each linear subproblem.
+The implementation uses a $10^{-9}$ residual tolerance and a 100-iteration guard.
+
+For coverage, a bitmask $M\subseteq\{1,\ldots,m\}$ represents covered units.
+After each candidate, the state stores the least-cost subset attaining $M$.
+For paragraph mask $M_i$, the include transition maps $M$ to $M\cup M_i$,
+provided its cost stays within $B$. A higher-cost state with the same mask is
+dominated for all remaining paragraphs. The final state maximizes mask cardinality
+and then minimizes cost. This requires $O(n2^m)$ state transitions, plus trace
+copying overhead. Protected coverage starts from the anchors' union and cost,
+then processes only non-anchor candidates. This preserves the same dominance proof.
+
+Fractional, candidate-allocation, coverage, additive, and protected implementations
+are independently checked against SciPy/HiGHS mixed-integer solutions. Relevant
+small instances are also exhaustively enumerated. Each family uses 100 seeded
+instances, including zero-support and budget boundary fixtures. Reference solvers
+validate the implementation; they do not replace the from-scratch algorithm.
+
+\subsection{Extraction and Fallback}
+The support extractor receives only the question, headings, and the first 2000
+characters of each candidate paragraph, in source order. It returns units,
+source quotes, and up to eight directly useful paragraph IDs. The same response
+therefore supplies both the optimizer's incidence matrix and the cloud-ranking
+control. Invalid JSON or no surviving support triggers the BGE selection for
+all proposed arms; no failed case is excluded.
+
+The answer reader receives complete original selected paragraphs in source order,
+not generated unit names, synthesized answers, or the extractor's reasoning.
+The development prompt was revised once after observing duplicate facts and
+ancillary statistics on six exposed cases. Both versions are archived. No test
+outcome changes the frozen extraction prompt or selection rule.
+
+\section{Experimental Setup}
+\subsection{Data and Sequential Exposure}
+We use QASPER v0.3 train/development data \cite{qasper}; dataset attribution is
+CC BY 4.0 according to the official card \cite{qaspercard}. A question qualifies
+when at least one answerable annotation has nonempty evidence entirely mapped
+to text paragraphs after whitespace normalization. Paragraphs with identical
+normalized text are deduplicated. Figure-only or incompletely mapped references
+are excluded. One eligible question is selected per paper using deterministic
+hash ordering; the candidate pool is within the known source paper.
+
+Stage A calibrates on 40 official-training papers and evaluates on 100 different
+official-development papers. Stage B uses 60 other development papers; its first
+20 form an outcome-independent reader subset. Stage C uses 40 further papers,
+all included in reader evaluation. These three evaluation sets contain
+\EvalPapers{} distinct papers. Stages are sequential: earlier results inform
+later hypotheses, but no paper previously used by this project enters a later
+frozen evaluation. Once Stage C outcomes are inspected, its papers become
+development data for protected extension. Confidence intervals cannot undo that
+exposure, so the later development results are not described as confirmation.
+
+\subsection{Hardware, Models, and Budgets}
+Inference runs on Apple M5 hardware with 16 GiB unified memory and Metal-enabled
+\texttt{llama-cpp-python} 0.3.22. The fixed local answer model is the installed
+Gemma E2B Q4\_K\_M GGUF; BGE-reranker-v2-m3 Q8 supplies cross-encoder scores.
+The artifacts record exact model SHA-256 hashes, scorer source, dependency
+versions, prompts, responses, and per-call timing.
+
+Local generation uses a 2048-token window, 192 output tokens, temperature zero,
+and seeds 413/414, averaged within paper. Stage A is selection-only. Stage B has
+160 primary local calls and 40 cloud reader comparisons. A separately marked,
+post-hoc annotated-evidence control adds 40 local and 20 cloud calls on the same
+20 questions. Stage C has 320 local reader calls. Protected development adds 160
+local calls while retaining the preceding baseline responses. Repeated calls
+are never counted as additional independent questions.
+
+GLM-5 is accessed through Z.AI BYOK via OpenRouter for query expansion or support
+extraction. Every successful response must confirm BYOK. Cloud analysis is
+charged separately; credentials are not included in artifacts. A large cloud
+extractor and a small local reader have different capabilities. Holding the
+reader fixed controls only the latter; the same-extractor comparison is required
+to attribute a gain to the optimizer. This experimental dependency does not
+constitute a fully local Tiro improvement.
+
+\subsection{Metrics and Statistical Unit}
+For selected paragraph set $S$ and a valid human reference $G$, evidence F1 is
+$2|S\cap G|/(|S|+|G|)$; the reported value is the maximum over valid references.
+Complete recovery means that at least one entire $G$ is contained in $S$.
+Candidate-pool recovery is reported separately from final-context recovery.
+
+Answer token F1 compares normalized answer and reference token multisets after
+lowercasing, punctuation removal, and article removal; the maximum over valid
+human answers is used. Normalized exact match is secondary. These measures
+penalize some correct paraphrases and can reward partial overlap. They are
+\emph{not} independent semantic accuracy or citation correctness. We retain
+length-limited calls rather than excluding them. Intervals use 5000 paired
+bootstrap samples at the paper level with seed 413. Primary comparisons are
+declared per stage; secondary contrasts are descriptive without multiplicity
+correction. Outcome-selected qualitative reviews are not human accuracy audits.
+
+\section{Results and Discussion}
+\subsection{Stage A: An Exact Fractional Proxy Is Not Enough}
+Table~\ref{tab:a} gives the primary 1024-token results. Fractional selection
+obtains \AFractional{} evidence F1 against \ABase{} for reranked top three.
+The paired interval includes zero (Table~\ref{tab:ci}). Filling the budget
+recovers more complete references but reduces evidence F1 by adding irrelevant
+paragraphs. Thus precision, recall, and completeness disagree about the preferred
+context. Correctly solving the ratio does not resolve its calibration and
+reference-definition mismatch.
+\begin{table}[t]\centering\small
+\caption{Stage A: 100-paper selection evaluation. F1 is percentage.}
+\label{tab:a}\input{output/stage-a.tex}\end{table}
+
+The shared candidate pool lacks a complete valid reference for 26 of the 100
+questions. A label-aware diagnostic finds complete evidence budget-feasible for
+74 questions at 1024 tokens, and 72 at 512. This is an oracle diagnostic, not a
+deployable method. Inspecting the 26 exposed failures shows that simple BM25
+depth 40 already recovers 14, motivating an equal-depth control in the next stage.
+
+\subsection{Stage B: More Candidates Do Not Ensure Better Context}
+Table~\ref{tab:b} separates candidate and final-context completeness.
+Increasing BM25 depth from 20 to 40 raises candidate completeness from 44 to 53
+of 60, but all four selectors retain a complete reference in only 31 final
+contexts. Anchored expansion ties equal-depth BM25 question by question on the
+primary metric. Its degenerate empirical interval is not proof of population
+equivalence. Final contexts are identical in 57 of 60 questions.
+\begin{table}[t]\centering\small
+\caption{Stage B: candidate and final recovery on 60 papers; answer F1 on the fixed first 20.}
+\label{tab:b}\input{output/stage-b.tex}\end{table}
+
+The small local answer-F1 difference is driven by one lexical change that does
+not restore the reference's central mechanism. In a post-hoc control, providing
+the shortest complete human evidence set within the same budget raises local
+answer F1 from \OracleBase{} to \OracleGold{}. All 20 questions qualify. This
+uses gold evidence and is neither a new method's gain nor a guaranteed upper
+bound. It does establish useful diagnostic headroom under that intervention.
+
+For BM25 40, seven questions lack complete pool evidence; 22 have a complete
+reference that fits the three-paragraph and token limits but is lost in final
+ranking/packing. These metric-based counts motivate studying final support
+selection rather than merely increasing candidate depth.
+
+\subsection{Stage C: Separate the Extractor from the Optimizer}
+Table~\ref{tab:c} holds the small reader fixed. The largest observed answer-F1
+mean belongs to direct GLM ranking, not distinct coverage. Coverage obtains
+\CCover{} versus \CCloud{}; its primary interval includes zero and does not
+establish an improvement. Additive support selection has the highest complete
+evidence count, but also fails to outperform direct ranking on answer token F1.
+Neither evidence completeness nor minimizing repetition orders the answer results.
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Stage C: 40 new papers, same small answer model in every row.}
+\label{tab:c}\input{output/stage-c.tex}\end{table}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Predeclared primary contrasts, in percentage points. Stage A uses evidence F1, B uses complete-pool rate, C uses answer F1.}
+\label{tab:ci}\input{output/intervals.tex}\end{table}
+
+The support validation retains 175 source links and rejects two; no question
+falls back. Yet literal quotes can fail to entail a unit. For example, a quote
+about collecting recipes from Food.com is linked to the inferred language
+``English'' without explicitly stating that language. Two units can also
+overlap semantically despite distinct names. The optimizer cannot repair such
+errors in the incidence matrix.
+
+Source-level answer checks illustrate a reader-dependent failure. For a decoder
+weight question, both a detailed method paragraph and a shorter conclusion
+support an ``independent weights'' unit. Coverage substitutes the shorter
+118-token paragraph for the 267-token baseline context. The same small reader
+then gives an indirect description instead of ``No.'' In a Reuters-8 question,
+the shortest paragraph preserves the dataset name but loses the stop-word-removal
+qualifier. These examples explain possible mechanisms, not an unbiased causal
+estimate of overall semantic correctness. Conversely, an observed lexical win
+for a shorter NLG answer does not necessarily mean a better answer.
+
+\subsection{Protected Extension and Local Feasibility}
+Table~\ref{tab:d} reports the retained-context follow-up on the now-exposed
+Stage C questions. The new method keeps the original cloud-top-three set and
+spends remaining budget only on additional units. GLM packing is the simple
+augmentation control. The development gate requires a strictly higher mean
+answer F1 than the preserved baseline before consuming fresh test papers.
+\begin{table}[t]\centering\small
+\caption{Protected extension on exposed development papers; not independent confirmation.}
+\label{tab:d}\input{output/stage-d.tex}\end{table}
+\input{output/gate.tex}
+
+A separate local-extractor feasibility probe uses the same six exposed
+development cases and the GLM request text, adapted to the Gemma chat template.
+All six produce nonempty quote-validated support. Extraction averages
+\ProbeSeconds{} seconds with about 4366 input tokens and a 12288-token window;
+this must not be confused with the 2048-token answer window. Development evidence
+F1 is 22.02 versus 43.06 for the GLM analysis. The small, selected sample and role
+adaptation prevent a general model-capability claim, but show that syntactic
+feasibility alone is insufficient for a practical local extractor.
+
+\subsection{Fully Local Span Development}
+The next follow-up uses the same 40 exposed papers, cached local BGE scores,
+and 320 new answers from the fixed local reader. No cloud analysis is consumed
+at runtime. The restrictive 384-token budget, ten-paragraph pool, five-paragraph
+limit, lexical utility and four arms are frozen before these answers.
+Ranked whole paragraphs provide a simple packing control; whole-paragraph DP
+isolates the optimization rule; single-sentence and neighbor-window DP test
+span granularity under the same constraints. The latter two also retain
+whole-paragraph options. Source text is never rewritten, and selected spans
+are serialized in document order.
+\begin{table}[t]\centering\small
+\caption{Fully local span development on exposed papers; all arms use a 384-token evidence budget.}
+\label{tab:e}\input{output/stage-e.tex}\end{table}
+Table~\ref{tab:e} reports all four arms. \input{output/span-results.tex}
+The gate required the window method to exceed both whole-paragraph baselines
+by at least two answer-F1 points. These results provide no evidence that this
+lexical proxy plus adjacency restriction improves answer quality. They are
+not directly comparable to the earlier 1024-token cloud-assisted policies.
+All source offsets and recorded budgets are checked. Reader timings are
+recorded, but sequential measurements exclude retrieval and model loading
+and do not establish end-to-end speedups.
+
+\subsection{Blinded Automated Semantic Diagnostic}
+A frozen post-hoc rubric compares seed-413 window and ranked-paragraph answers
+on all 40 exposed questions. Sonnet 5.5 and GLM-5 receive anonymous A/B answers,
+their own visible contexts, human references and annotated reference paragraphs.
+They rate correctness, completeness and own-context support separately on 0--2
+scales, without rewarding verbosity. Method names and prior scores are hidden;
+text lengths remain visible. Initial positions are balanced 20/20, and every
+pair is repeated with reversed positions.
+
+Each judge passes six synthetic controls for missing qualifiers, contradiction
+and verbosity-equivalent ties, then makes 80 study judgments. Sonnet uses medium
+effort and between-tools thinking; GLM uses temperature zero without reasoning.
+Both have 1536-token output limits. JSON and literal-quotation checks accept
+79 Sonnet and 73 GLM outputs; invalid responses are neither repaired nor retried.
+Two valid orders are required for scores, and matching decoded preferences
+for an order-consistent verdict. Table~\ref{tab:semantic} accounts for all 40
+pairs. Order instability combines possible position and sampling effects.
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Automated semantic preferences on 40 exposed pairs. Order: conflicting decoded preferences; Invalid: at least one invalid response.}
+\label{tab:semantic}\input{output/semantic.tex}\end{table}
+\input{output/semantic-results.tex}
+
+Outcome-selected checks find substantive failures: the window reader answers
+a dataset-type question with evaluation metrics, or lists only HMM when multiple
+segmentation approaches are requested. Elsewhere it adds a missing 30-term
+test-set size, but repeats ``for training'' from a short source paragraph;
+the annotated longer paragraph says ``for testing.'' Its selected window omits
+that clarifying sentence. Faithful copying can therefore preserve a source-role
+error. These checks are illustrative, not an unbiased error-rate estimate.
+
+The diagnostic uses one reader seed, exposed questions and imperfect judges.
+Shared biases, incomplete references and pretraining exposure remain. A later, separately selected author review is reported below; no independent
+external human audit has been completed. These ratings do not reverse the failed development gate
+or establish deployable quality improvement.
+
+
+\subsection{Reader Instruction and Selected Author Review}
+An instruction-only experiment adds 80 responses with fixed ranked-whole
+contexts. Answer F1 rises from 34.99 to 38.56 percent, but its paired interval
+crosses zero; separate Sonnet/GLM judging does not establish semantic improvement.
+
+On 24 outcome-independently sampled questions from the same exposed set,
+Sonnet, GLM and isolated Codex-session workers each assess both answer orders.
+The two Codex order workers count as one evaluator; the underlying deployment
+version is not independently pinned. All six synthetic controls pass for each
+evaluator; Codex controls are checked retrospectively. Of 162 judgments including
+controls, quoted-JSON validation accepts 53/54 Sonnet, 49/54 GLM and 54/54 Codex
+outputs. No model rating is relabeled as human review. All three give the same
+order-consistent preference on 17/24 cases, but only 11 also lack a reference
+ambiguity flag. Agreement is not correctness.
+
+A frozen triage rule selects three high-risk cases and two consensus spot checks
+for a method-blinded, Turkish-assisted author review. Machine translations retain
+English originals, ratings start blank, and source-derived criteria are approved
+before revealing answers. The author returns all five cards: four ties and one
+preference for the original reader, with no preference for the revised instruction.
+Both answers receive completeness zero on four cards. The examples distinguish
+dataset size from embedding dimension, model names from task names, and varied
+parameters from fixed parameters. One evidence-limited abstention must be
+separated from an unsupported answer. This small, selected, single-author review
+is neither independent external validation nor a population accuracy estimate;
+ten other flagged panel cases remain unresolved.
+
+\subsection{Local Sufficiency Check and Bounded Retry}
+A local Gemma check predicts whether the original context supplies the requested
+information, requiring literal supporting quotes for affirmative decisions.
+Invalid or truncated output triggers a retry. One retry appends a short predicted
+missing-information phrase to the original BM25 query; BGE reranking uses the
+original question and ranked-whole packing stays unchanged. The always-retry
+control uses the same generated query, including its generation overhead. This
+is a stopping-policy diagnostic, not a new optimization algorithm.
+
+Nineteen of 40 checks trigger, including one invalid output. Complete reference
+evidence is present in 38/40 original pools and 39/40 retry pools, yet remains
+in only 17/40 final contexts. Only one final context changes. The study executes
+40 checks, 40 retries and two new reader calls; 78 byte-identical-context reader
+rows reuse cached same-seed responses. This prevents replay variability from
+being counted as an intervention gain. Six separate synthetic checks pass.
+
+Answer F1 remains effectively unchanged (34.9946 to 34.9920 percent).
+The gate alone averages 1.71 seconds. Replaying the conditional policy estimates
+2.07 seconds of gate-plus-retry overhead per question versus 2.46 for always
+retry; these exclude original retrieval, loading and final generation. The
+conditional 669 reranked passages are counterfactual work, whereas all 1427
+passages were physically scored for the always-retry arm. The development gate
+fails, so no fresh questions or production deployment follow.
+
+\subsection{Expanding Final Selection Eligibility}
+The next experiment changes only which paragraphs the existing multiple-choice
+knapsack may select. All cached top-ten span options, utilities and token costs
+remain unchanged. For BGE ranks 11--40 in the same candidate pool, only a whole
+paragraph option is added, with utility $1/r$ for one-based rank $r$ and the same
+four-token boundary reserve. Thus this is a hybrid of top-ten windows and
+lower-ranked whole paragraphs, not window generation over all forty candidates.
+Whole-paragraph DP over the expanded pool is the structural ablation.
+\begin{table}[t]\centering\footnotesize
+\caption{Later development results on the same 40 exposed papers and 384-token evidence budget. These means are not semantic accuracy estimates.}
+\label{tab:followups}\input{output/followups.tex}\end{table}
+
+The new arms produce 160 answer records: 60 live calls and 100 exact
+context/prompt/seed cache reuses. Hybrid selection changes ten contexts;
+whole-paragraph expansion changes 23. All 80 optimization instances agree with
+an independent MILP solver within $1.2\times10^{-15}$ objective units.
+Hybrid answer F1 reaches 35.36 percent, compared with 34.72 for top-ten window
+DP and 34.99 for ranked whole paragraphs. The paired differences are respectively
+$+0.64$ points (95\% CI $[-0.65,2.56]$) and $+0.37$ points
+($[-3.35,4.19]$). Neither satisfies the frozen requirement of at least two points
+and a positive lower confidence bound against both controls. Expanded whole DP
+falls from 33.13 to 32.75 percent.
+
+Post-selection diagnostics find that complete full-reference paragraph sets can
+fit the token and paragraph limits in 29/40 top-ten pools versus 34/40 expanded
+pools. This label-informed feasibility check is never used by the selector.
+The hybrid hits reference paragraph IDs in 21 cases, but retains complete
+reference paragraphs in only ten; paragraph hits are not proof that a span
+retains the required evidence. Improving the exact proxy objective and enlarging
+the feasible set therefore do not establish reliable reader gains. All model,
+source, budget and cache-provenance audits pass. Automated Codex review supports
+reporting this as a weak development result and rejects deployment or fresh-test
+consumption under the frozen gate.
+
+
+\subsection{Ordinal Utility Estimation and Parser Sensitivity}
+To isolate utility estimation, the next frozen design retains all feasible
+whole-paragraph options in the original pool and the same optimizer, 384-token
+budget, five-paragraph limit and local reader. A scorer labels each paragraph
+0 (no requested information), 1 (partial) or 2 (complete), using only the question
+and source. Utility is score divided by two, an ordinal heuristic rather than
+a calibrated correctness probability. Positive scores require an exact
+paragraph-local quote of 8--100 characters. Any invalid batch invalidates that
+question's scoring; both arms then reuse its original whole40 context.
+Valid all-zero scores produce an empty context. The same-analysis greedy control
+sorts by utility with original BGE-rank ties, skipping zero-valued paragraphs.
+
+The local Gemma scorer stops after three synthetic controls. It passes the two
+dataset-count controls but assigns partial support to ``We report baseline
+results on this task'' when asked which model is used. The quote is exact, but
+no model is named. No study paragraphs or reader outcomes are generated for
+this failed local-scoring experiment, and its prompt is not retuned.
+
+A separately frozen GLM-5 BYOK diagnostic reuses the identical prompt and inputs;
+it is not a fully local improvement. All six controls pass before 252 study
+batches score 1420 whole paragraphs on the same 40 exposed questions. Seven
+whole paragraphs exceeding the evidence budget were excluded before scoring.
+Strict validation accepts 216/258 batches including controls, causing 23
+question-level fallbacks. Table~\ref{tab:ordinal} reports the answer means;
+strict DP versus ranked whole gains 1.67 points, with 95\% CI $[-4.13,8.54]$.
+It fails the frozen quality and fallback gates and does not outperform the
+same-analysis greedy rule.
+\begin{table}[t]\centering\footnotesize
+\caption{Ordinal-utility development, same local reader. Length sensitivity is a separate post-hoc parser analysis, not confirmation.}
+\label{tab:ordinal}\input{output/ordinal-utility.tex}\end{table}
+
+Many invalid outputs contain exact quotes longer than the requested formatting
+limit. A separate, explicitly post-hoc sensitivity removes only that upper bound:
+minimum length, literal source match, IDs, score types and truncation checks
+remain unchanged. Its rule and code are chosen before inspecting reader outcomes;
+the code-hash log completes after reader launch following an environment error.
+No quote is repaired or response regenerated. Exactly 40 batches become valid,
+reducing fallback to two questions. Sensitivity DP reaches 37.65 percent versus
+34.99 for ranked whole, but the difference interval remains broad
+($[-6.14,11.85]$ points). Neither this analysis nor its larger greedy mean may
+replace the failed primary or authorize fresh confirmation.
+
+The two analyses use the same 258 cloud outputs (about USD 0.31 total), with
+32 and 54 new local reader calls respectively; remaining records are exact cache
+reuses. Independent MILP checks verify all 17 strict and 38 sensitivity
+nonfallback DP instances. Summed request latency averages 13.37 seconds per
+study question; concurrent requests mean this is not measured wall-clock delay.
+Outcome-selected Codex inspection cautions against interpreting lexical means
+as semantic ranking: extra supported Reuters-8 details can lower overlap, and
+TIMIT answers distinguish 168 test speakers from 630 combined speakers. Another
+case retains relevant segmentation evidence but still elicits a generic answer.
+These automated illustrations do not establish semantic superiority for either
+selector. Stronger scoring, additive utility and reader behavior remain distinct
+sources of uncertainty.
+
+\subsection{Application Impact and Reproducibility}
+Separate source auditing fixed three Tiro citation/continuation bugs: citation
+ranges after truncation, blank answer tails, and continuation past Markdown
+question markers. Focused backend suites passed 23 tests, the packaged code
+passed the three regressions, and a rebuilt local application passed readiness.
+These are correctness repairs, not measured answer-quality improvements from
+the experimental selectors. No experimental policy is enabled in Tiro.
+
+The research archive preserves frozen protocols, raw outputs, hashes, source
+quotes, usage records and table-generation scripts. The public release
+contains the manuscript source with aggregate tables and two selectors
+with synthetic enumeration checks. These checks require neither credentials
+nor model weights. Costs remain separated by component. Shorter context alone
+does not establish end-to-end savings.
+
+\section{Conclusion and Limitations}
+Explicit optimization makes evidence-selection assumptions testable. Across
+paper-disjoint stages, exact proxy optimization does not establish better answers
+than appropriate baselines. A stronger extractor, more candidate recall, valid
+source quotations, and higher coverage each address different problems; none
+alone guarantees that a small reader produces the desired answer. In particular,
+minimum-cost substitution can discard qualifiers or replace explicit support
+with text that the reader uses less effectively.
+
+The scope is restricted to answerable scientific questions inside known papers.
+The benchmark filtering excludes other question types; prior model training
+exposure is unknown. Lexical metrics are not semantic accuracy, and qualitative
+inspection includes AI assistance and five selected author-reviewed cases,
+not an independent external human audit. Fixed output
+limits, small samples, and sequential hypothesis development constrain inference.
+Neither Turkish legal-task performance nor complete Tiro retrieval is measured.
+Publication-level novelty and superiority remain unestablished. Future work
+should validate reader-specific utility on new data, rather than infer
+deployment benefit from a large model's analysis.
+
+\section*{Disclosure}
+Implementation, analysis, and drafting were AI-assisted. The author must review
+the formulations, code, references, and limitations before academic submission.
+This research draft is separate from the earlier model-configuration course
+submission and does not silently replace its results.
+
+\begin{thebibliography}{99}
+\bibitem{qasper} P. Dasigi, K. Lo, I. Beltagy, A. Cohan, N. A. Smith, and M. Gardner,
+``A dataset of information-seeking questions and answers anchored in research papers,''
+in \emph{Proc. NAACL}, 2021. doi: 10.18653/v1/2021.naacl-main.365.
+\bibitem{query2doc} L. Wang, N. Yang, and F. Wei, ``Query2doc: Query expansion with
+large language models,'' in \emph{Proc. EMNLP}, 2023, pp. 9414--9423.
+doi: 10.18653/v1/2023.emnlp-main.585.
+\bibitem{mmlf} Y.-C. Kuo, Y. Yu, C.-M. Chen, and C.-J. Wang, ``MMLF: Multi-query
+multi-passage late fusion retrieval,'' in \emph{Findings of NAACL}, 2025,
+pp. 6602--6613. doi: 10.18653/v1/2025.findings-naacl.367.
+\bibitem{subquestions} K. Xie, P. Laban, P. K. Choubey, C. Xiong, and C.-S. Wu,
+``Do RAG systems cover what matters? Evaluating and optimizing responses with
+sub-question coverage,'' in \emph{Proc. NAACL}, 2025.
+doi: 10.18653/v1/2025.naacl-long.301.
+\bibitem{georag} B. Zhang, J. Jia, and F. Zhu, ``Covering the unseen: Information
+demand coverage optimization for retrieval-augmented generation,''
+\emph{arXiv preprint arXiv:2606.29328}, 2026.
+\bibitem{des} H. Tu, A. Bosco Kurumthottam, and T. Suel, ``Decompose, estimate,
+select: Coverage-aware context construction for long-form RAG,''
+\emph{arXiv preprint arXiv:2610.40314}, 2026.
+\bibitem{dinkelbach} W. Dinkelbach, ``On nonlinear fractional programming,''
+\emph{Management Science}, vol. 13, no. 7, pp. 492--498, 1967.
+doi: 10.1287/mnsc.13.7.492.
+\bibitem{giraffe} GiraffeGraph contributors, ``GiraffeGraph research software,''
+2026. Repository: \url{https://github.com/GiraffeGraph/giraffegraph}.
+Inspected commit: \texttt{b2be631792f5}.
+\bibitem{qaspercard} Allen Institute for AI, ``QASPER dataset card,''
+\url{https://huggingface.co/datasets/allenai/qasper}, accessed Nov. 9, 2026.
+\bibitem{exit} T. Hwang, S. Cho, S. Jeong, H. Song, S. Han, and J. C. Park,
+``EXIT: Context-aware extractive compression for enhancing retrieval-augmented generation,''
+in \emph{Findings of ACL}, 2025, pp. 4895--4924.
+doi: 10.18653/v1/2025.findings-acl.253.
+\bibitem{longllmlingua} H. Jiang, Q. Wu, X. Luo, D. Li, C.-Y. Lin, Y. Yang,
+and L. Qiu, ``LongLLMLingua: Accelerating and enhancing LLMs in long context
+scenarios via prompt compression,'' in \emph{Proc. ACL}, 2024, pp. 1658--1677.
+doi: 10.18653/v1/2024.acl-long.91.
+\bibitem{judge} L. Zheng et al., ``Judging LLM-as-a-judge with MT-Bench and
+Chatbot Arena,'' in \emph{Advances in Neural Information Processing Systems},
+2023. arXiv:2306.05685.
+\end{thebibliography}
+\end{document}

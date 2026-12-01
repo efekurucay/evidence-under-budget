@@ -1,0 +1,224 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,amsmath}
+
+\definecolor{Paper}{HTML}{F7F8F4}
+\definecolor{Ink}{HTML}{142734}
+\definecolor{Muted}{HTML}{445B66}
+\definecolor{Teal}{HTML}{006D64}
+\definecolor{Pale}{HTML}{E5F1EB}
+\definecolor{Rust}{HTML}{A04424}
+\setbeamercolor{normal text}{fg=Ink,bg=Paper}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{frametitle}{fg=Ink}
+\setbeamercolor{footer}{fg=Muted,bg=Paper}
+\setbeamercolor{result}{fg=Ink,bg=Pale}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamersize{text margin left=0.75cm,text margin right=0.75cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\scriptsize\(\bullet\)}}
+\setbeamertemplate{frametitle}{\vskip0.18cm\insertframetitle\par\vskip0.10cm}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.8ex,dp=1.15ex,leftskip=0.75cm,rightskip=0.75cm]{footer}
+    \scriptsize CSE 413 \hfill Yahya Efe Kuru\c{c}ay \hfill \insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}%
+}
+\title{Measured Configuration Optimization for Local Language Models}
+\author{Yahya Efe Kuru\c{c}ay}
+
+\newcommand{\provenance}[1]{\par\vfill{\scriptsize\color{Muted}#1}\par}
+\newcommand{\result}[1]{\begin{beamercolorbox}[sep=0.28cm,wd=\textwidth]{result}#1\end{beamercolorbox}}
+\newcommand{\percentbar}[3]{%
+  \makebox[4.5cm][l]{#1}%
+  \textcolor{#2}{\rule{#3mm}{1.5ex}}%
+}
+
+\begin{document}
+
+\begin{frame}[t]
+  \vspace{0.52cm}
+  {\small\color{Teal}\textbf{Optimization Theory and Applications}}\par\medskip
+  {\LARGE\bfseries Measured configuration optimization\\[0.12cm]
+  for local language models}\par
+  \vspace{0.45cm}
+  {\large Choose one model, context and GPU offload setting\\
+  for a session under resource limits.}\par
+  \vspace{0.62cm}
+  \result{\textbf{Course project}\hfill 2 model artifacts \quad 18 configurations \quad 1 device}
+  \vfill
+  {\small Yahya Efe Kuru\c{c}ay \quad Akdeniz University}\par
+\end{frame}
+
+\begin{frame}[t]{Which setting should the application use?}
+  \vspace{0.20cm}
+  \begin{columns}[t,onlytextwidth]
+    \column{0.55\textwidth}
+    {\large\bfseries Decision space}\par\medskip
+    \begin{tabular}{@{}ll@{}}
+      Model artifact & Gemma 4 E2B or E4B\\[0.20cm]
+      Context & 512, 1024 or 2048 tokens\\[0.20cm]
+      GPU offload & 0, 16 or all layers
+    \end{tabular}
+    \column{0.40\textwidth}
+    {\large\bfseries Measured criteria}\par\medskip
+    \begin{itemize}
+      \item Normalized answer accuracy
+      \item Peak process RSS
+      \item p95 inference latency
+    \end{itemize}
+  \end{columns}
+  \vspace{0.48cm}
+  \result{Tiro motivates the decision. A fixed setting stays loaded for a session.}
+  \provenance{Course report, Sec.\ III. Device under study is an Apple M5 with 16 GiB unified memory.}
+\end{frame}
+
+\begin{frame}[t]{Maximize accuracy within both limits}
+  \vspace{0.12cm}
+  Select exactly one measured setting. Let \(x_i=1\) when setting \(i\) is selected.
+  \[
+    \begin{aligned}
+      \max_x\quad &\sum\nolimits_{i=1}^{18} Q_i x_i\\
+      \text{subject to}\quad
+      &\sum\nolimits_i x_i=1,\qquad x_i\in\{0,1\}\\
+      &\sum\nolimits_i M_i x_i\le 8\ \mathrm{GiB}\\
+      &\sum\nolimits_i T_{95,i} x_i\le 10\ \mathrm{s}
+    \end{aligned}
+  \]
+  \(Q_i\) is normalized accuracy, \(M_i\) is peak process RSS, and
+  \(T_{95,i}\) is the nearest-rank 95th percentile of inference time.
+  \medskip
+
+  An empty feasible set returns no recommendation.
+  \provenance{Course report, Sec.\ III. Failed or incomplete profiles are excluded.}
+\end{frame}
+
+\begin{frame}[t]{The measured optimum takes one scan}
+  \vspace{0.18cm}
+  Every valid binary solution selects one row. Scan for feasible rows and
+  retain the largest measured accuracy.
+  \medskip
+
+  \begin{itemize}
+    \item The primary selector breaks ties by lower p95, then lower RSS.
+    \item Direct search costs \(O(n)\) after profiling. HiGHS checks feasibility
+          and optimal quality independently.
+  \end{itemize}
+  \vspace{0.27cm}
+  \result{\textbf{Measured choice}\quad E2B, 2048 tokens, full GPU offload\\[0.10cm]
+    91.7\% development accuracy \hfill 0.80 s p95 inference latency}
+  \provenance{Course report, Secs.\ III and VI. Independent solver checks also cover infeasible budgets.}
+\end{frame}
+
+\begin{frame}[t]{Three workloads, three roles}
+  \vspace{0.12cm}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}p{3.2cm}p{5.9cm}r@{}}
+    \toprule
+    \textbf{Workload} & \textbf{Protocol} & \textbf{Timed calls}\\
+    \midrule
+    Development & 36 cases \(\times\) 18 settings & 648\\
+    Held-out test & 72 cases \(\times\) 3 repeats & 216\\
+    Template shift & 72 cases \(\times\) 2 repeats \(\times\) 2 models & 288\\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{0.25cm}
+  Each workload balances English record lookup, Turkish payment aggregation
+  and Turkish evidence-field extraction.
+  \provenance{Course report, Secs.\ IV--VI. 1,152 timed calls excluding warmups.}
+\end{frame}
+
+\begin{frame}[t]{Profiling changes the optimization problem}
+  \vspace{0.15cm}
+  Before measurement, quality, feasibility and profiling cost are unknown.
+  Six policies compete on the same recorded configuration data.
+  \medskip
+  \begin{itemize}
+    \item Random, local and penalized-surrogate baselines.
+    \item Constrained Bayesian search, cost-aware search and structured cost-aware search.
+  \end{itemize}
+  \[
+     a(x)=
+       \frac{\text{expected quality improvement}\ \times\
+       \Pr(\text{p95 feasible})\ \times\ \Pr(\text{RSS feasible})}
+       {\text{predicted profiling cost}}
+  \]
+  The structured variant groups quality by model and context. Resource
+  predictions still use offload. Three shared initial evaluations seed the model.
+  \provenance{Course report, Sec.\ VI. The score uses separate predicted constraints and assumes their independence.}
+\end{frame}
+
+\begin{frame}[t]{Structured search led at 300 seconds}
+  \vspace{0.12cm}
+  {\small Share of 100 runs reaching the best feasible measured accuracy by 300 s}\\[0.24cm]
+  \percentbar{Random search}{Muted}{45.75}\quad\textbf{61\%}\\[0.27cm]
+  \percentbar{Structured cost-aware}{Teal}{56.25}\quad\textbf{75\%}
+  \par\vspace{0.32cm}
+  \result{\textbf{+14 percentage points}\quad paired seed-bootstrap interval \([8,21]\) points}
+  \medskip
+  \begin{itemize}
+    \item Both methods found a feasible setting in 98 of 100 runs.
+    \item At 4 GiB and 0.75 s p95, cost-aware search hit in 49 runs and
+          structured search hit in 48.
+  \end{itemize}
+  \provenance{Course report, Sec.\ VI. Primary limits of 8 GiB and 10 s. Replay uses recorded profiling costs on fixed data.}
+\end{frame}
+
+\begin{frame}[t]{Accuracy depends on the workload}
+  \vspace{0.14cm}
+  \renewcommand{\arraystretch}{1.42}
+  \begin{tabular}{@{}p{5.1cm}rrr@{}}
+    \toprule
+    \textbf{Workload and setting} & \textbf{Accuracy} & \textbf{p95 (s)} & \textbf{RSS (GiB)}\\
+    \midrule
+    Held-out E2B & 88.9\% & 0.824 & 3.21\\
+    Rewritten templates, E2B & 72.2\% & 0.917 & 3.17\\
+    Rewritten templates, E4B & 70.8\% & 1.710 & 4.96\\
+    \bottomrule
+  \end{tabular}
+  \par\vspace{0.28cm}
+  The paired E2B minus E4B accuracy interval on rewritten templates was
+  \([-6.9,9.7]\) percentage points.
+  \medskip
+
+  On rewritten cases, all target records remained visible. Payment aggregation
+  was the weakest task for both models.
+  \provenance{Course report, Sec.\ VI. Both fresh settings use 2048 tokens and full GPU offload.}
+\end{frame}
+
+\begin{frame}[t]{Amortize one model load per session}
+  \vspace{0.08cm}
+  For \(H\) requests, charge the measured load time \(L_i\) once.
+  \[
+    \text{amortized mean}_i=\bar t_i+\frac{L_i}{H}
+  \]
+  \renewcommand{\arraystretch}{1.23}
+  \begin{tabular}{@{}rp{6.35cm}r@{}}
+    \toprule
+    \textbf{Requests} & \textbf{Selected at a 0.50 s mean limit} & \textbf{Mean (s)}\\
+    \midrule
+    1  & No feasible measured setting & \textemdash\\
+    5  & E2B, 1024 tokens, full GPU offload & 0.479136\\
+    25 & E2B, 2048 tokens, full GPU offload & 0.499594\\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  At 24 requests the 2048-token setting still needs 0.500229 s. The 8~GiB RSS and 10~s p95 limits apply separately.
+  \provenance{Live demo recomputed from the measured development profiles. Filesystem caching can affect measured load times.}
+\end{frame}
+
+\begin{frame}[t]{Reprofile when the workload changes}
+  \vspace{0.12cm}
+  \begin{itemize}
+    \item The optimizer recommends a feasible measured setting for a fixed session.
+    \item The local Tiro prototype checks host and model hashes before recommending a setting.
+    \item A representative workload is needed for each new use case. Process RSS
+          measures part of device memory use.
+  \end{itemize}
+  \vspace{0.33cm}
+  \result{\textbf{Live demo}\quad Change the session length and mean-time budget
+    to see when a measured setting becomes feasible.}
+  \provenance{AI assistance disclosed in the report. Codex assisted with implementation, literature discovery,
+    analysis, drafting and slide preparation. Raw measurements and code accompany the report.}
+\end{frame}
+
+\end{document}

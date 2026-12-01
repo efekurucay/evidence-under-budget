@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f3eb;
+  --ink: #162b3e;
+  --dim: #425462;
+  --rule: #acb5b0;
+  --blue: #164c6b;
+  --tint: #e7eee9;
+  --serif: "Baskerville", "Iowan Old Style", Georgia, serif;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-padding-top: 1.5rem;
+}
+* {box-sizing: border-box}
+body {margin: 0}
+a {color: inherit; text-underline-offset: .22em}
+a:focus-visible {outline: 2px solid var(--blue); outline-offset: 5px}
+.shell {width: min(1120px, calc(100% - 4rem)); margin-inline: auto}
+.masthead {min-height: 5.2rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--ink)}
+.wordmark {display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; font-weight: 650; font-size: .95rem}
+.mark {width: .9rem; height: .9rem; border: 1px solid var(--blue); background: linear-gradient(135deg, transparent 49%, var(--blue) 50%); display: inline-block; flex: none}
+nav {display: flex; gap: clamp(1rem, 3vw, 2.5rem); font-size: .92rem; align-items: center}
+nav a {text-decoration-thickness: 1px}
+.hero {display: grid; grid-template-columns: 1.17fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); padding: clamp(3rem, 8vw, 7rem) 0 4.7rem}
+.kicker {font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--blue); margin: 0 0 1.05rem}
+h1, h2 {font-family: var(--serif); font-weight: 500; line-height: .96; margin: 0; letter-spacing: -.055em}
+h1 {font-size: clamp(3.5rem, 8.4vw, 8.1rem)}
+h1 em {font-weight: 400; color: var(--blue)}
+h2 {font-size: clamp(2.35rem, 4.4vw, 4.4rem); margin-bottom: 1.25rem}
+.lede {font-size: clamp(1rem, 1.85vw, 1.32rem); line-height: 1.55; max-width: 37rem; color: var(--dim); margin: 1.5rem 0 1.9rem}
+.actions {display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: .9rem}
+.button {display: inline-flex; align-items: center; gap: .7rem; padding: .8rem 1rem; background: var(--ink); color: white; text-decoration: none; font-weight: 650}
+.button:hover {background: var(--blue)}
+.inline {font-weight: 600}
+.diagram {margin: 0; border: 1px solid var(--ink); background: var(--tint)}
+.figure-title {padding: .9rem 1.15rem; border-bottom: 1px solid var(--rule); font-weight: 650; font-size: .85rem}
+.flow {padding: 1.3rem 1.15rem; background-image: repeating-linear-gradient(0deg, transparent, transparent 23px, #afc4bd55 24px), repeating-linear-gradient(90deg, transparent, transparent 23px, #afc4bd55 24px)}
+.flow-label {font-size: .8rem; font-weight: 650; margin-bottom: .55rem}
+.blocks {display: flex; gap: .27rem}
+.blocks i {height: 1.35rem; flex: 1; background: #b7cbbd; border: 1px solid #79998b}
+.blocks i:nth-child(2n) {background: #eaf1e5}
+.arrow {text-align: center; color: var(--blue); font-size: 1.45rem; line-height: 1.35}
+.budget {border: 1px dashed var(--blue); background: #f9f8ef; padding: .74rem}
+.budget-row {display: grid; grid-template-columns: 7.25rem 1fr; align-items: center; font-size: .74rem; gap: .55rem; margin-top: .38rem}
+.budget-row .blocks i {height: .85rem}
+.muted i:nth-child(odd) {background: #9aa9ad}
+.accent i:nth-child(odd) {background: #397498; border-color: var(--blue)}
+.reader {text-align: center; margin: 0}
+.diagram figcaption {border-top: 1px solid var(--rule); padding: .75rem 1.15rem; font-size: .78rem; line-height: 1.4; color: var(--dim)}
+.section {border-top: 1px solid var(--ink); padding: 3.5rem 0}
+.findings, .artifacts {display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: clamp(2rem, 6vw, 6rem)}
+.findings p:not(.kicker) {color: var(--dim); line-height: 1.6; max-width: 38rem}
+.chart {margin: 0; padding: 1.4rem; border: 1px solid var(--rule)}
+.chart figcaption {font-weight: 700; margin-bottom: 1rem}
+.bar-row {display: grid; grid-template-columns: 2.4rem 1fr 3.5rem; align-items: center; gap: .65rem; margin: .65rem 0; font-size: .86rem}
+.bar {height: .94rem; background: linear-gradient(to right, var(--blue) var(--fill), #dbe3de var(--fill))}
+.chart p {font-size: .8rem; margin: 1.2rem 0 0}
+.artifact-list {list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule)}
+.artifact-list a {display: flex; flex-direction: column; gap: .35rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); text-decoration: none}
+.artifact-list a:hover strong {text-decoration: underline}
+.artifact-list strong {font-family: var(--serif); font-size: 1.42rem; line-height: 1.05}
+.artifact-list span {display: flex; justify-content: space-between; gap: .5rem; font-size: .83rem; color: var(--dim)}
+.course-intro {padding: clamp(3rem, 8vw, 6rem) 0 2rem; max-width: 57rem}
+.course-intro h1 {font-size: clamp(3.2rem, 7vw, 6rem)}
+.footer {border-top: 1px solid var(--ink); margin-top: 2rem; padding: 1.4rem 0 2.4rem; display: flex; justify-content: space-between; gap: 1rem; color: var(--dim); font-size: .78rem}
+@media (max-width: 790px) {
+  .shell {width: calc(100% - 2.5rem)}
+  .hero, .findings, .artifacts {grid-template-columns: minmax(0, 1fr)}
+  .hero {padding-bottom: 3rem}
+  .diagram {max-width: 36rem}
+}
+@media (max-width: 460px) {
+  .masthead {padding: 1rem 0; align-items: flex-start; flex-direction: column}
+  nav {gap: 1rem}
+  .section {padding: 2.2rem 0}
+  .footer {flex-wrap: wrap}
+}

@@ -1,0 +1,116 @@
+\section{Optimization Extension and Session Costs}
+This extension was designed after inspecting the original development results.
+It is exploratory, not a preregistered superiority test. The original three
+methods remain in every comparison; their observations and timings are frozen.
+The decision remains a single configuration for a session. Tiro is an example
+consumer of the optimization output, not the definition of the research problem.
+
+\subsection{Separate objective and constraint models}
+The original penalized surrogate mixes a constraint failure with low quality.
+We instead fit independent fixed-RBF Gaussian models to quality, log p95
+latency and log peak RSS. Features contain artifact identity, log context and
+actual requested layer fraction; full offload is one. A Cholesky implementation
+uses noise variance 0.05 in normalized target units. Quality has prior mean
+0.5 and scale 0.5; log latency has mean zero and unit scale; log GiB has mean
+$\log4$ and unit scale. These fixed choices are not calibrated probabilities
+of operational safety. Predictions can violate the natural bounds of accuracy.
+
+After three shared random initial evaluations, constrained acquisition is
+\begin{equation}
+a(x)=\operatorname{EI}_Q(x)\Phi\!\left(\frac{\log T_{\max}-\mu_T}{s_T}\right)
+\Phi\!\left(\frac{\log M_{\max}-\mu_M}{s_M}\right).
+\end{equation}
+The product assumes independent constraint predictions. Without a feasible
+incumbent, the expected-improvement factor is replaced by one. The cost-aware
+variant divides acquisition by predicted worker cost from another log-scale
+model with prior mean $\log60$ seconds and unit scale. Only paid observations
+train these models. Acquisition parameters are not retuned after the replay.
+
+The structured variant additionally omits offload from quality features while
+retaining it for all resource predictions. This tests a factorization hypothesis,
+not an assertion of numerical invariance: five of six development model--context
+groups have identical correctness across offloads, but one group differs on one
+case. Quality predictions are never substituted for observed final scores.
+The three added policies are CBO, cost-aware CBO, and structured cost-aware CBO.
+
+\subsection{Reference solver and budget comparisons}
+The direct selector is checked against SciPy/HiGHS binary linear optimization
+over sixteen memory--latency combinations, including infeasible cases. Both
+must agree on feasibility and optimum quality; ties need not select identical
+IDs. A test also demonstrates why unrestricted fractional LP solutions are
+not deployable: mixing settings can exceed the quality of every individually
+feasible candidate. Gaussian predictions and expected improvement are checked
+against independent SciPy numerical routines.
+
+Six methods, three resource scenarios and one hundred paired seeds produce
+1,800 replay runs. The scenarios are 8 GiB/10 s, 8 GiB/1 s and 4 GiB/0.75 s.
+Equal-count budgets are 3, 6, 9 and 18; equal recorded-time budgets are 150,
+300, 600, 900 and 1600 seconds. At a time cutoff, only fully completed
+evaluations contribute; a pending expensive evaluation supplies no result.
+Recorded worker time includes model load and warm-up but not replay acquisition
+overhead. This is an empirical cost simulation, not an online wall-time claim.
+
+\begin{table}[ht]\centering\small
+\caption{Exploratory primary-scenario search. Hit is attainment of oracle
+quality, not necessarily the same latency tie-break configuration.}
+\input{output/extension-search.tex}
+\end{table}
+\input{output/extension-interpretation.tex}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\columnwidth]{output/extension-search.pdf}
+\caption{Oracle-quality discovery at equal recorded profiling-time budgets
+in the primary scenario. Curves describe fixed-data replay.}
+\end{figure}
+
+\subsection{One load per session}
+Let $L(x)$ be measured load time, $\bar t(x)$ mean inference latency and $H$
+the number of session requests. Add the linear measured-data constraint
+\begin{equation}
+\sum_i\left(\bar t_i+L_i/H\right)z_i\leq B_{\mathrm{mean}}
+\end{equation}
+to the same binary selection problem. The configuration remains fixed, so no
+per-query switching is required. The p95 inference and RSS constraints remain
+separate; amortized mean latency is not a p95 guarantee. The reference-solver
+check also covers this additional constraint.
+
+\begin{table}[ht]\centering\small
+\caption{Session selection at an amortized mean budget of 0.75 s,
+with the original 8 GiB and 10 s limits.}
+\input{output/session-table.tex}
+\end{table}
+These load measurements can benefit from filesystem caching and exclude full
+application startup and first-request prefill effects. They are not a measured
+cold model-switch cost. A routing policy would need to include unload/load
+transitions, routing overhead and both models' memory if simultaneously resident.
+No routing benefit is claimed or implemented here.
+
+\subsection{Fresh fixed-setting validation}
+Before new inference, two settings were fixed: E2B and E4B with context 2048
+and full offload. E2B remains the primary fixed reference; E4B is a diagnostic
+comparator, not an adaptive routing destination. The new seed generates 72
+cases using rewritten record and question templates, including reversed payment
+field order and different signature wording. Each setting runs two passes,
+adding 288 measured calls. Model artifacts and task families remain the same;
+this tests a limited template shift, not general legal reasoning.
+
+\begin{table}[ht]\centering\small
+\caption{Fresh template-shift validation; two repeats of 72 independent cases.}
+\input{output/fresh-table.tex}
+\end{table}
+\input{output/fresh-interpretation.tex}
+\begin{table}[ht]\centering\small
+\caption{Fresh validation accuracy by task, averaging both passes. All
+target records remain visible in both models.}
+\input{output/fresh-tasks.tex}
+\end{table}
+The decline is concentrated in arithmetic despite retained evidence. Different
+number ranges, field order and wording changed together, so this diagnostic
+cannot isolate a single cause. It demonstrates that the earlier synthetic
+score is not a general quality guarantee. The paired interval includes zero,
+so the observed small model difference does not establish population superiority.
+No existing or new test outcomes train the replay acquisition functions. The
+fresh comparison assesses fixed-setting robustness, not generalization of the
+search algorithm to a new configuration domain. Prospective tuning on a larger
+domain and independent sessions remains necessary before claiming reduced
+real deployment-tuning cost.
