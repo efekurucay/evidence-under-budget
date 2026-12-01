@@ -8,6 +8,8 @@ python3 lab/check.py
 
 The default check uses the Python standard library and cached measurements. It requires no model, tokenizer, dataset download or service.
 
+The [numeric answer follow-up](numeric/) covers cached FinQA and TAT-QA outputs, official PDF comparisons and a separate Tiro citation replay.
+
 ## Paragraph selection on QASPER
 
 The [selector metrics](selector-metrics.csv) contain one row per paper, budget and method, for 1,000 selections drawn from 100 distinct papers and one eligible question per paper. The evaluation used the official QASPER v0.3 development split. Calibration used 40 separate papers from the official training split. The five methods share a BM25 pool of up to 20 passages from the known source paper. The reported paragraph F1 uses the best score against the available human evidence annotations. In the CSV, `complete` indicates recovery of a full annotated evidence set. `pool_complete` indicates that at least one such set is available before selection.

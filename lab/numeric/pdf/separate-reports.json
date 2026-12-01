@@ -1,0 +1,52 @@
+{
+  "pdf_pages": [
+    1,
+    2
+  ],
+  "sources": [
+    {
+      "id": "hmb-2025-01",
+      "pdf": "https://ms.hmb.gov.tr/uploads/sites/23/2025/02/2025-Ocak-Aylik-Butce-Gerceklesme-Raporu.pdf",
+      "sha256": "4c82b15ebd56e5fbf5ae86d18615b975ae0fdb94b05728d6ed21613363f0ddfa",
+      "cells": [
+        {
+          "month": "Ocak",
+          "year": "2025"
+        }
+      ]
+    },
+    {
+      "id": "hmb-2025-11",
+      "pdf": "https://ms.hmb.gov.tr/uploads/sites/23/2025/12/2025-Kasim-Aylik-Butce-Gerceklesme-Raporu-c9ee98385c067111.pdf",
+      "sha256": "76dab13dacc2b0829e545068582bfba51626bcec6660bb96a543adebdf2df70c",
+      "cells": [
+        {
+          "month": "Kasım",
+          "year": "2025"
+        }
+      ]
+    },
+    {
+      "id": "hmb-2026-02",
+      "pdf": "https://ms.hmb.gov.tr/uploads/sites/23/2026/03/Subat-2026-Aylik-Butce-Gerceklesme-Raporu-ce21b126589a74b6.pdf",
+      "sha256": "d62ec50440abb4270d5d3d4bb847f0f9503cc84306e40482c319f64805318f0e",
+      "cells": [
+        {
+          "month": "Şubat",
+          "year": "2026"
+        }
+      ]
+    },
+    {
+      "id": "hmb-2026-03",
+      "pdf": "https://ms.hmb.gov.tr/uploads/sites/23/2026/04/Mart-2026-Aylik-Butce-Gerceklesme-Raporu-20aada78645bc815.pdf",
+      "sha256": "53352be1be8fcf259fb6bcfe14ced5cbc269e851151bbe6688bf02fa182fb23c",
+      "cells": [
+        {
+          "month": "Mart",
+          "year": "2026"
+        }
+      ]
+    }
+  ]
+}

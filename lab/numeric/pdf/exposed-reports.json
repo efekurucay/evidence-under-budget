@@ -1,0 +1,41 @@
+{
+  "pdf_pages": [
+    1,
+    2
+  ],
+  "sources": [
+    {
+      "id": "hmb-2026-06",
+      "pdf": "https://ms.hmb.gov.tr/uploads/sites/23/2026/07/Haziran-2026-Aylik-Butce-Gerceklesme-Raporu-5eeb1402aad12f2a.pdf",
+      "sha256": "4ab00b9fa9fea857ebfe647bc49b9b03597bf1ecb3f1d1461258c01861ae2b3c",
+      "cells": [
+        {
+          "month": "Haziran",
+          "year": "2026"
+        }
+      ]
+    },
+    {
+      "id": "hmb-2026-10",
+      "pdf": "https://ms.hmb.gov.tr/uploads/sites/23/2026/11/Ekim-2026-Aylik-Butce-Gerceklesme-Raporu-c1317d17b4c4be38.pdf",
+      "sha256": "118b55ebda89354889dcc7ddd022717f6471c63b134abe6413de589175022c55",
+      "cells": [
+        {
+          "month": "Ekim",
+          "year": "2026"
+        }
+      ]
+    },
+    {
+      "id": "hmb-2024-12",
+      "pdf": "https://ms.hmb.gov.tr/uploads/2025/01/2024-Aralik-Aylik-Butce-Gerceklesme-Raporu.pdf",
+      "sha256": "a6f3335a993ce4392aad62a897213cfe1bbd66ffcc5d32cb93283ca1c4b769c1",
+      "cells": [
+        {
+          "month": "Aralık",
+          "year": "2024"
+        }
+      ]
+    }
+  ]
+}

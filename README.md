@@ -14,6 +14,10 @@ On 100 QASPER papers at a 1,024-token budget, the reranked top-three baseline re
 
 On 20 exposed reader pairs, supplying annotated evidence raised answer token F1 by **17.85 points**. In the checklist-first automated audit, agreed complete and supported answers moved from **7/20 to 8/20**, with unresolved judgments compatible with a net change of **−4 to +5** answers. [Reader comparison and protocols](lab/#annotated-context-and-reader-outcomes)
 
+## Numeric answer follow-up
+
+On four public budget reports, binding both operands directly to their PDF cells increased exact year-over-year answers from **3/20 to 20/20**. In a separate isolated Tiro backend check, keeping verified rows increased valid document citations from **27/35 to 34/35**. The PDF results cover one report family and typed queries. [Methods, paired results and replay code](lab/numeric/)
+
 ## Project contents
 
 | Path | Contents |
