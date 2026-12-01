@@ -8,7 +8,9 @@
 
 Which source passages belong in a fixed token budget, and does optimizing that choice improve the answer of a small fixed reader? The study compares simple rankings with exact optimization for relevance and coverage. It reports cases where a better selection score leaves out qualifiers, misses requested information or fails to improve answer quality.
 
-In a paired diagnostic on the same 40 exposed development cases, the automated agreement-only completeness counts were **18/40 for E2B** and **19/40 for E4B**. This compares reader sizes. The manuscript analyzes the selector experiments separately and reports their failed gates and limitations. The findings support a reproducible case study with open questions about answer quality and generalization. [Diagnostic notes](docs/reader-comparison.md)
+On 100 QASPER papers at a 1,024-token budget, the reranked top-three baseline reached **29.98% paragraph F1** and the calibrated selector reached **28.79%**. The paired difference was **−1.19 percentage points**. The archived 95% bootstrap interval spans **−5.28 to +2.87 points**. [Paired selector measurements](lab/#paragraph-selection-on-qasper)
+
+A separate reader-size diagnostic on 40 exposed development cases found **18/40 complete E2B answers** and **19/40 complete E4B answers** by automated agreement. The manuscript reports the selector comparisons and their limits. [Reader diagnostic](docs/reader-comparison.md)
 
 ## Project contents
 

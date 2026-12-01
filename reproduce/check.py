@@ -42,7 +42,9 @@ def main():
 
         chosen, score, _ = expected_f1(costs, probabilities, budget)
         assert chosen in candidates
-        assert abs(score - max(expected_score(x, probabilities) for x in candidates)) < 1e-8
+        optimum = max(expected_score(x, probabilities) for x in candidates)
+        assert abs(expected_score(chosen, probabilities) - optimum) < 1e-8
+        assert abs(score - optimum) < 1e-8
     print("128 selector checks passed against enumeration.")
 
 

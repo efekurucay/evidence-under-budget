@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A reproducible study of evidence selection under token budgets for small local language models.">
+  <meta name="description" content="Research on evidence selection for small local language models, with public paired measurements and offline solver checks.">
   <meta property="og:title" content="Evidence Under Budget">
   <meta property="og:description" content="An independent research project on which sources make it into a small reader’s context.">
   <meta name="theme-color" content="#f6f3eb">
@@ -51,14 +51,14 @@
       <div>
         <p class="kicker">Research findings</p>
         <h2 id="findings-title">What reaches the answer?</h2>
-        <p>Exact selection can improve the chosen objective. The experiments expose a separate problem: a reader may still miss part of an answer or lose an important qualifier.</p>
+        <p>Exact selection can improve the chosen objective. On 100 QASPER papers, the calibrated selector scored 1.19 percentage points below reranked top three on paragraph evidence F1.</p>
         <p>None of the tested selector changes established an answer-quality improvement over its matching baseline.</p>
       </div>
       <figure class="chart">
-        <figcaption>Complete answers in a paired reader-size diagnostic</figcaption>
-        <div class="bar-row"><span>E2B</span><span class="bar" style="--fill:45%" aria-hidden="true"></span><strong>18 / 40</strong></div>
-        <div class="bar-row"><span>E4B</span><span class="bar" style="--fill:47.5%" aria-hidden="true"></span><strong>19 / 40</strong></div>
-        <p>Automated agreement on the same 40 exposed development cases. <a href="https://github.com/efekurucay/evidence-under-budget/blob/main/docs/reader-comparison.md">Read the diagnostic notes ↗</a></p>
+        <figcaption>QASPER paragraph F1 at 1,024 tokens</figcaption>
+        <div class="bar-row"><span>Top 3</span><span class="bar" style="--fill:29.98%" aria-hidden="true"></span><strong>29.98%</strong></div>
+        <div class="bar-row"><span>DP</span><span class="bar" style="--fill:28.79%" aria-hidden="true"></span><strong>28.79%</strong></div>
+        <p>Top 3 uses the reranker order. DP uses the calibrated objective. <a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab#paragraph-selection-on-qasper">See paired results ↗</a></p>
       </figure>
     </section>
     <section class="section artifacts" aria-labelledby="artifacts-title">

@@ -8,6 +8,14 @@ python3 reproduce/check.py
 
 Use Python 3.10 or newer. The fixtures exercise selection by an objective and a token budget. They do not rerun the language-model evaluations in the draft.
 
+Recalculate the reported QASPER paragraph-selection metrics and paired prompt-screen counts from the [cached experiment results](../lab/README.md).
+
+```sh
+python3 lab/check.py
+```
+
+The cached results check requires only the Python standard library and the supplied CSVs.
+
 Build the manuscript and course documents with Tectonic.
 
 ```sh
