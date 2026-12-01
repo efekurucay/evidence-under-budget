@@ -2,7 +2,7 @@
 
 **Selecting source evidence for small local language models.** Research by Yahya Efe Kuruçay.
 
-[Project site](https://efekurucay.com/evidence-under-budget/) · [Research draft](docs/paper/paper.pdf) · [Course materials](docs/course/) · [Reproduction](reproduce/README.md)
+[Project site](https://efekurucay.com/evidence-under-budget/) · [Research draft](docs/paper/paper.pdf) · [Experiment results](lab/) · [Course materials](docs/course/) · [Reproduction](reproduce/README.md)
 
 ## Research question
 
@@ -15,9 +15,10 @@ In a paired diagnostic on the same 40 exposed development cases, the automated a
 | Path | Contents |
 | --- | --- |
 | `docs/paper/` | Research draft, TeX and the tables used to build it. |
+| `lab/` | Paired selection metrics, automated prompt-screen outcomes and an offline result calculator. |
 | `reproduce/` | Two exact selectors and standalone enumeration checks on synthetic fixtures. |
 | `docs/course/` | CSE 413 report, slides and offline configuration-selection demo. The course study chooses model settings under memory and latency limits. |
 
-The manuscript describes data provenance, external model roles and automated evaluation. QASPER source data is available from the [dataset authors](https://huggingface.co/datasets/allenai/qasper). This release contains aggregate results, code, and demonstration fixtures. Tiro is an application context discussed in the research.
+The manuscript describes data provenance, external model roles and automated evaluation. QASPER source data is available from the [dataset authors](https://huggingface.co/datasets/allenai/qasper). This release contains aggregate results, selected per-case metrics, code, and demonstration fixtures. Tiro is an application context discussed in the research.
 
 If you cite the work, see [CITATION.cff](CITATION.cff).
