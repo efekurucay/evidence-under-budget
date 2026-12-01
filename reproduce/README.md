@@ -3,18 +3,23 @@
 The standard-library check compares the exact budgeted-coverage and fractional selectors against independent enumeration of every subset on small synthetic inputs.
 
 ```sh
-python3 reproduce/check.py
+python3.12 -B reproduce/check.py
 ```
 
 Use Python 3.10 or newer. The fixtures exercise selection by an objective and a token budget. They do not rerun the language-model evaluations in the draft.
 
-Recalculate the reported QASPER paragraph-selection metrics and paired prompt-screen counts from the [cached experiment results](../lab/README.md).
+Recalculate the manuscript's paired selection, packing and reader outcomes, and the separate prompt screens, from the [cached experiment records](../lab/README.md).
 
 ```sh
-python3 lab/check.py
+python3.12 -B lab/check.py
+python3.12 -B lab/paper_results.py
 ```
 
-The cached results check requires only the Python standard library and the supplied CSVs.
+The default checks require only the Python standard library and the supplied CSV and JSONL records. Optional NumPy replays the bootstrap intervals. Figure and table generation includes that verification.
+
+```sh
+uv run --no-project --python 3.12 --with numpy==2.4.4 --with matplotlib==3.11.2 -- python -B reproduce/build_paper.py
+```
 
 Build the manuscript and course documents with Tectonic.
 
@@ -24,4 +29,4 @@ Build the manuscript and course documents with Tectonic.
 (cd docs/course/report-source && tectonic paper.tex)
 ```
 
-The manuscript build uses the archived aggregate tables supplied with its source. The [course demo](../docs/course/demo.html) checks its optimizer against 12 saved decisions when it opens. It uses recorded model configurations and runs without weights or API access.
+The manuscript build uses the supplied generated numerical macros and vector figures. Rebuilding the TeX source can use these artifacts without plotting dependencies. The [course demo](../docs/course/demo.html) checks its optimizer against 12 saved decisions when it opens. It uses recorded model configurations and runs without weights or API access.

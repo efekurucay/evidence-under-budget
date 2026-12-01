@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Research on evidence selection for small local language models, with public paired measurements and offline solver checks.">
+  <meta name="description" content="A QASPER case study of where evidence is lost between retrieval, context selection and answers from a small local model.">
   <meta property="og:title" content="Evidence Under Budget">
-  <meta property="og:description" content="An independent research project on which sources make it into a small reader’s context.">
+  <meta property="og:description" content="More questions found complete evidence in retrieval. The same questions kept it in the final context.">
+  <meta property="og:image" content="https://efekurucay.com/evidence-under-budget/paper/figures/share.png">
+  <meta property="og:image:alt" content="Depth 20 and 40 retrieve full annotated evidence for 44 and 53 of 60 questions. Final contexts cover the same 31 questions at both depths.">
   <meta name="theme-color" content="#f6f3eb">
   <title>Evidence Under Budget</title>
   <link rel="stylesheet" href="style.css">
@@ -24,42 +26,45 @@
       <div class="hero-copy">
         <p class="kicker">Independent research by Yahya Efe Kuruçay</p>
         <h1 id="title">Evidence<br>Under <em>Budget</em></h1>
-        <p class="lede">What should a small local language model read when its context has a fixed token budget?</p>
+        <p class="lede">A small language model can miss evidence even when search finds it. We track what gets left out when only a few passages fit.</p>
         <div class="actions">
-          <a class="button" href="paper/paper.pdf">Read the research draft <span aria-hidden="true">↗</span></a>
+          <a class="button" href="paper/paper.pdf">Read the manuscript <span aria-hidden="true">↗</span></a>
           <a class="inline" href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce">Reproduce the checks <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <figure class="diagram">
-        <div class="figure-title">How the study compares selectors</div>
+        <div class="figure-title">Three places to measure evidence loss</div>
         <div class="flow">
-          <div class="flow-label">Candidate passages</div>
+          <div class="flow-label">Retrieved candidate pool</div>
           <div class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="arrow" aria-hidden="true">↓</div>
           <div class="budget">
-            <div class="flow-label">Selections under the same token budget</div>
-            <div class="budget-row"><span>Ranking</span><div class="blocks muted" aria-hidden="true"><i></i><i></i><i></i></div></div>
-            <div class="budget-row"><span>Exact optimizer</span><div class="blocks accent" aria-hidden="true"><i></i><i></i><i></i></div></div>
+            <div class="flow-label">Selected passages within 1,024 tokens</div>
+            <div class="blocks" aria-hidden="true"><i></i><i></i><i></i></div>
           </div>
           <div class="arrow" aria-hidden="true">↓</div>
-          <div class="flow-label reader">Same local reader</div>
+          <div class="flow-label reader">Answer from a small local reader</div>
         </div>
         <figcaption>Compare which evidence survives selection and whether the reader uses it.</figcaption>
       </figure>
     </section>
     <section class="section findings" id="findings" aria-labelledby="findings-title">
       <div>
-        <p class="kicker">Research findings</p>
-        <h2 id="findings-title">What reaches the answer?</h2>
-        <p>Exact selection can improve the chosen objective. On 100 QASPER papers, the calibrated selector scored 1.19 percentage points below reranked top three on paragraph evidence F1.</p>
-        <p>None of the tested selector changes established an answer-quality improvement over its matching baseline.</p>
+        <h2 id="findings-title">Finding evidence is only the first step</h2>
+        <p>For 60 questions from research papers, letting search return up to 40 passages instead of 20 found the full reference evidence for nine more questions. The model still received full evidence for the same 31 questions.</p>
+        <p>Across two groups of papers, most missing evidence that fit the overall budget would also have fit without increasing the token count of the selected passages. The tested swap rule recovered fewer full evidence sets, and the effect on fully supported answers remains uncertain.</p>
       </div>
       <figure class="chart">
-        <figcaption>QASPER paragraph F1 at 1,024 tokens</figcaption>
-        <div class="bar-row"><span>Top 3</span><span class="bar" style="--fill:29.98%" aria-hidden="true"></span><strong>29.98%</strong></div>
-        <div class="bar-row"><span>DP</span><span class="bar" style="--fill:28.79%" aria-hidden="true"></span><strong>28.79%</strong></div>
-        <p>Top 3 uses the reranker order. DP uses the calibrated objective. <a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab#paragraph-selection-on-qasper">See paired results ↗</a></p>
+        <figcaption>Questions with a complete annotated evidence set</figcaption>
+        <div class="bar-row"><span>Pool at depth 20</span><span class="bar" style="--fill:73.33%" aria-hidden="true"></span><strong>44/60</strong></div>
+        <div class="bar-row"><span>Pool at depth 40</span><span class="bar" style="--fill:88.33%" aria-hidden="true"></span><strong>53/60</strong></div>
+        <div class="bar-row"><span>Final at either depth</span><span class="bar" style="--fill:51.67%" aria-hidden="true"></span><strong>31/60</strong></div>
+        <p>Final context is capped at 1,024 evidence tokens. <a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab#retrieval-depth-and-final-context">See paired results ↗</a></p>
       </figure>
+    </section>
+    <section class="section" lang="tr" aria-labelledby="turkish-summary">
+      <h2 id="turkish-summary">Kısa Türkçe özet</h2>
+      <p>Aramayı genişletince tam kanıt bulunan soru sayısı 44’ten 53’e çıktı. Modelin önüne giden metinde ise aynı 31 soru tam kanıtı korudu. Bu çalışma, bulunan kanıtın metin seçimi sırasında nasıl kaybolduğunu ölçüyor. Modelin daha doğru cevap verdiğine dair kesin bir sonuç çıkmadı.</p>
     </section>
     <section class="section artifacts" aria-labelledby="artifacts-title">
       <div>
@@ -67,7 +72,8 @@
         <h2 id="artifacts-title">Read, cite and reproduce</h2>
       </div>
       <ul class="artifact-list">
-        <li><a href="paper/paper.pdf"><strong>Research draft</strong><span>Methods, evidence and limitations <b aria-hidden="true">↗</b></span></a></li>
+        <li><a href="paper/paper.pdf"><strong>Research manuscript</strong><span>Where evidence is lost in small-model QA <b aria-hidden="true">↗</b></span></a></li>
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/releases/download/manuscript/Evidence-Under-Budget.zip"><strong>Download the research package</strong><span>Paper, figures, paired data and offline checks <b aria-hidden="true">↗</b></span></a></li>
         <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab"><strong>Experiment results</strong><span>Paired outcomes and an offline results calculator <b aria-hidden="true">↗</b></span></a></li>
         <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce"><strong>Solver code and checks</strong><span>Compare both selectors with exhaustive search <b aria-hidden="true">↗</b></span></a></li>
         <li><a href="course/"><strong>CSE 413 course materials</strong><span>Report, slides and offline configuration demo <b aria-hidden="true">→</b></span></a></li>
