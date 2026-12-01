@@ -2,7 +2,7 @@
 
 **Selecting source evidence for small local language models.** Research by Yahya Efe Kuruçay.
 
-[Project site](https://efekurucay.github.io/evidence-under-budget/) · [Research draft](docs/paper/paper.pdf) · [Course materials](docs/course/) · [Reproduction](reproduce/README.md)
+[Project site](https://efekurucay.com/evidence-under-budget/) · [Research draft](docs/paper/paper.pdf) · [Course materials](docs/course/) · [Reproduction](reproduce/README.md)
 
 ## Research question
 
