@@ -25,9 +25,9 @@ a {color: inherit; text-decoration: none}
 a:hover {text-decoration: underline; text-underline-offset: .25em}
 :focus-visible {outline: 3px solid #967ded; outline-offset: 4px}
 svg {width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0}
-.masthead, nav, .actions, .links, footer, .figure-head {display: flex; align-items: center}
+.masthead, nav, .actions, .links, footer {display: flex; align-items: center}
 .masthead, footer, .opening, .papers, .notes {width: min(1090px,89%); margin-inline: auto}
-.masthead, footer, .figure-head {justify-content: space-between}
+.masthead, footer {justify-content: space-between}
 .masthead {height: 84px; border-bottom: 1px solid var(--line); gap: 32px}
 .wordmark, .github, .button, .links a {display: inline-flex; align-items: center; justify-content: center; gap: 10px}
 .wordmark {font-size: 17px; font-weight: 780; letter-spacing: -.045em; margin-right: auto}
@@ -45,12 +45,7 @@ nav {gap: 32px; color: #50505a; font-size: 14px}
 .quiet {color: var(--ink); background: transparent; padding-inline: 8px}
 .quiet:hover {background: transparent; color: var(--purple)}
 .evidence {padding: 22px 30px 24px; background: #f8f8fc; border-radius: 16px; border: 1px solid #ededf6}
-.figure-head .kicker {margin: 0}
 button {font: inherit; color: inherit; border: 0; background: transparent; cursor: pointer; padding: 0}
-.play {border: 1px solid #dfdfea; border-radius: 50%; width: 33px; height: 33px; background: white}
-.play:hover {border-color: var(--purple)}
-.play svg {vertical-align: middle; stroke-width: 2.1}
-.play.playing path:first-child, .play:not(.playing) path:last-child {display: none}
 .count {display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 8px 0 20px; font-size: 13px; color: var(--gray)}
 .count strong {font: 400 2.1rem/1.2 Georgia, serif; white-space: nowrap; letter-spacing: -.045em; color: var(--ink)}
 .sheets:not(:empty) {display: grid; grid-template-columns: repeat(12,1fr); gap: 9px 3%; padding: 0 1px 19px}
@@ -58,7 +53,6 @@ button {font: inherit; color: inherit; border: 0; background: transparent; curso
 .sheets i::before {content: ""; position: absolute; inset: 23% 19%; background: linear-gradient(currentColor,currentColor) left bottom/63% 12% no-repeat, linear-gradient(currentColor 12%,transparent 12% 44%,currentColor 44% 56%,transparent 56%); opacity: .88}
 .sheets .complete {background: #735aca; border-color: #6449bb; color: #e8e1ff}
 @media (prefers-reduced-motion: no-preference) {
-  .sheets i {transition: background .32s, border-color .32s, color .32s; transition-delay: calc(var(--i) * 8ms)}
   .sheets .complete {animation: lift .45s ease-out calc(var(--i) * 8ms)}
   @keyframes lift {50% {transform: translateY(-4px)}}
 }
