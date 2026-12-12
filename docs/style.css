@@ -94,6 +94,34 @@ footer {font-size: 13px; color: var(--gray); margin-top: 34px; padding: 24px 0 3
 .artifact-list a:hover {text-decoration: none}
 .artifact-list a:hover strong {color: var(--purple)}
 .artifact-list span {font-size: 14px; color: var(--gray)}
+.film {width: min(1090px,89%); margin: 0 auto; display: grid; grid-template-columns: 2fr 3fr; gap: 6%; align-items: center; border-top: 1px solid var(--line); padding: 54px 0}
+.film p:not(.kicker) {margin-top: 16px; font-size: 15px}
+.film small {display: block; margin-top: 13px; color: var(--gray); font-size: 12px}
+video {display: block; width: 100%; height: auto; aspect-ratio: 16/9; border: 1px solid var(--line); border-radius: 12px; background: white}
+.author {margin: 0 auto 20px; font-size: 15px}
+.author a {color: var(--ink); font-weight: 700}
+.result, .citation {width: min(960px,90%); margin: 54px auto 0}
+.result {background: #f8f8fc; padding: 32px 5%; border-radius: 16px}
+.result h2, .citation h2 {font-size: clamp(1.65rem,3vw,2rem)}
+.result p {font-size: 14px; margin-top: 9px}
+.bars {display: grid; gap: 14px; margin: 28px 0}
+.bar-row {display: grid; grid-template-columns: 31% 1fr 2em; align-items: center; gap: 17px; font-size: 14px}
+.bar {background: #e6e5ef; height: 17px; border-radius: 3px}
+.bar i {display: block; height: 100%; border-radius: inherit; background: #858499}
+.bar-row:last-child i {background: var(--purple)}
+.bar-row strong {font-size: 18px; text-align: right}
+.citation {border-top: 1px solid var(--line); padding: 32px 0; margin-top: 0}
+.citation div {display: flex; align-items: center; justify-content: space-between; gap: 12px}
+.citation button {color: var(--purple); font-size: 14px; font-weight: 700; padding: 8px 0}
+.citation button:hover {text-decoration: underline}
+.citation pre {margin: 16px 0 0; background: #f8f8fc; padding: 24px; font: 14px/1.75 ui-monospace, monospace; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere}
+@media (max-width: 800px) {
+  .film {grid-template-columns: 1fr; gap: 24px; padding: 36px 0}
+  .result {margin-top: 36px; padding: 25px 5%}
+  .bar-row {grid-template-columns: 1fr auto; gap: 6px}
+  .bar {grid-row: 2; grid-column: 1 / -1; height: 12px}
+  .citation pre {font-size: 12px; padding: 15px}
+}
 @media (max-width: 1020px) {
   .opening {gap: 4%; grid-template-columns: 1fr 1fr}
   .evidence {padding: 18px 20px}

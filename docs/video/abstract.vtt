@@ -1,0 +1,84 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.359
+When does the library close?
+
+00:00:02.719 --> 00:00:05.473
+One note says it opens at 9 a.m.
+
+00:00:05.543 --> 00:00:08.149
+Another says it stays open for 8 hours.
+
+00:00:08.219 --> 00:00:11.251
+Put them together, and you get 5 p.m.
+
+00:00:11.611 --> 00:00:14.163
+Now imagine a computer finds both notes,
+
+00:00:14.203 --> 00:00:16.403
+but only gets to read the first one.
+
+00:00:16.473 --> 00:00:18.289
+It can't work out the answer.
+
+00:00:18.649 --> 00:00:23.089
+We tested this problem on 60
+questions about research papers.
+
+00:00:23.159 --> 00:00:25.935
+We looked at 20 passages for each question.
+
+00:00:26.005 --> 00:00:29.463
+We found all the facts we
+needed for 44 questions.
+
+00:00:29.533 --> 00:00:33.397
+Looking at 40 passages
+raised that number to 53.
+
+00:00:33.467 --> 00:00:37.011
+But there was only room to show
+the computer a few passages.
+
+00:00:37.081 --> 00:00:41.863
+Either way, it got every fact it
+needed for the same 31 questions.
+
+00:00:42.223 --> 00:00:44.487
+We also asked a different question.
+
+00:00:44.557 --> 00:00:47.866
+Which settings give the most
+accurate answers on a laptop?
+
+00:00:48.226 --> 00:00:52.538
+We tested 18 settings. Each had
+to be fast enough and fit in memory.
+
+00:00:52.608 --> 00:00:56.600
+We used the recorded test times
+to replay a five-minute search.
+
+00:00:56.960 --> 00:01:01.208
+Random search reached the best
+score in 61 out of 100 tries.
+
+00:01:01.278 --> 00:01:05.441
+Our method learned from each test,
+and weighed how long the next one might take.
+
+00:01:05.511 --> 00:01:09.012
+It reached the best score
+in 75 out of 100 tries.
+
+00:01:09.372 --> 00:01:11.572
+So we found the best setting more often.
+
+00:01:11.642 --> 00:01:13.842
+It doesn't mean the answers got better.
+
+00:01:14.202 --> 00:01:16.103
+And for the library question?
+
+00:01:16.463 --> 00:01:19.005
+You still need both notes to get the answer.

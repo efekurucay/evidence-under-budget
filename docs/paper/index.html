@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Tracing evidence loss between retrieval, passage selection and answers on QASPER under a 1,024-token evidence budget.">
   <meta property="og:image" content="https://efekurucay.com/evidence-under-budget/paper/figures/share.png">
-  <title>Study 02 · Evidence selection · Evidence Under Budget</title>
+  <title>Evidence Under Budget: Where Evidence Is Lost in Small-Model QA · Yahya Efe Kuruçay</title>
+  <link rel="canonical" href="https://efekurucay.com/evidence-under-budget/paper/">
+  <meta name="author" content="Yahya Efe Kuruçay">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../style.css?h=98a8e7447ebd">
+  <link rel="stylesheet" href="../style.css?h=e74681c2daa6">
 </head>
 <body>
   <header class="masthead">
@@ -18,14 +20,25 @@
   <main class="shell">
     <section class="intro">
       <p class="kicker">Study 02 &nbsp; / &nbsp; Research manuscript</p>
-      <h1>Where Evidence Is Lost in Small-Model QA</h1>
-      <p class="lede">Search can find every passage needed to answer a question. What happens when the reader has room for only 1,024 tokens of evidence?</p>
-      <div class="actions"><a class="button" href="paper.pdf">Read the paper ↗</a><a class="button quiet" href="figures/share.png">See the main finding ↗</a></div>
+      <h1>Evidence Under Budget: Where Evidence Is Lost in Small-Model QA</h1>
+      <p class="author"><a href="https://efekurucay.com/">Yahya Efe Kuruçay</a> · 2026</p>
+      <p class="lede">Deeper search found all the evidence for nine more questions. The same 31 questions still had complete evidence in the text the model could read.</p>
+      <div class="actions"><a class="button" href="paper.pdf">Read the paper ↗</a><a class="button quiet" href="figures/share.png">See the main finding ↗</a><a class="button quiet" href="#cite">Cite this paper ↓</a></div>
     </section>
+    <figure class="result" aria-labelledby="result-title">
+      <h2 id="result-title">Where the evidence disappears</h2>
+      <p>Questions with all required evidence, out of 60</p>
+      <div class="bars">
+        <div class="bar-row"><span>Top 20 passages</span><span class="bar" aria-hidden="true"><i style="width:calc(100% * 44 / 60)"></i></span><strong>44</strong></div>
+        <div class="bar-row"><span>Top 40 passages</span><span class="bar" aria-hidden="true"><i style="width:calc(100% * 53 / 60)"></i></span><strong>53</strong></div>
+        <div class="bar-row"><span>In the model’s input at either depth</span><span class="bar" aria-hidden="true"><i style="width:calc(100% * 31 / 60)"></i></span><strong>31</strong></div>
+      </div>
+      <figcaption>Both searches gave the model the same 1,024-token allowance. The extra nine complete sets found by deeper search never reached the model intact.</figcaption>
+    </figure>
     <section class="details">
       <div>
         <h2>From search to context</h2>
-        <p>On 60 QASPER questions, doubling search depth raised complete evidence sets from 44 to 53. The reader received complete sets for the same 31 questions at both depths.</p>
+        <p>We took one question from each of 60 research papers in QASPER. We checked whether the search results contained every passage needed to answer it. Then we checked the shorter text sent to the model.</p>
         <p>For 20 of 22 feasible omissions, swapping passages could have recovered the missing evidence at no additional token cost. This calculation uses annotations that a real selector cannot see.</p>
         <p>On a separate 100-paper sample the calibrated selector scored 28.79% paragraph F1 against 29.98% for the baseline. Evidence recovery and answer quality were evaluated separately.</p>
       </div>
@@ -34,8 +47,23 @@
         <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab"><strong>Paired measurements ↗</strong><span>Selection, retrieval depth, packing and reader outcomes.</span></a></li>
         <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce"><strong>Solver code and checks ↗</strong><span>Compare the two selectors with exhaustive enumeration.</span></a></li>
         <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab/numeric"><strong>Numeric answer follow-up ↗</strong><span>Separate tests of table answers and document citations.</span></a></li>
+        <li><a href="../#video"><strong>Watch the video abstract →</strong><span>Both studies explained in 80 seconds.</span></a></li>
       </ul>
     </section>
+    <section id="cite" class="citation" aria-labelledby="citation-title">
+      <div>
+        <h2 id="citation-title">Cite this paper</h2>
+        <button type="button" hidden aria-live="polite">Copy BibTeX</button>
+      </div>
+      <pre><code>@misc{kurucay2026evidence,
+  author = {Kuruçay, Yahya Efe},
+  title  = {{Evidence Under Budget: Where Evidence Is Lost in Small-Model QA}},
+  year   = {2026},
+  note   = {Independent research manuscript},
+  url    = {https://efekurucay.com/evidence-under-budget/paper/}
+}</code></pre>
+    </section>
+    <script src="../citation.js"></script>
   </main>
   <footer><span>Yahya Efe Kuruçay</span><a href="../">← Both studies</a></footer>
 </body>

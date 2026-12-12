@@ -11,7 +11,7 @@
   <link rel="canonical" href="https://efekurucay.com/evidence-under-budget/">
   <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?h=98a8e7447ebd">
+  <link rel="stylesheet" href="style.css?h=e74681c2daa6">
 </head>
 <body>
   <header class="masthead">
@@ -26,7 +26,7 @@
         <p class="lede">Two studies on small language models. Which settings fit the device, and which evidence fits the context window?</p>
         <div class="actions">
           <a class="button" href="#findings">Read the papers <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
-          <a class="button quiet" href="course/demo.html">Try the demo <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <a class="button quiet" href="#video"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></svg>Watch video · 1:20</a>
         </div>
       </section>
       <figure class="evidence" aria-labelledby="figure-title">
@@ -81,7 +81,7 @@
           <p class="kicker">Study 01 · CSE 413 · 7 pages</p>
           <h3><a href="course/">Choosing a Local Language Model Configuration Under Memory and Latency Constraints</a></h3>
           <p>Which of 18 settings gives the best accuracy within the device limits? With 300 seconds of recorded profiling time, structured search reached the best feasible accuracy in 75 of 100 runs. Random search did so in 61.</p>
-          <div class="links"><a href="course/report-source/paper.pdf">PDF <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="course/">Study details</a><a href="course/graphical-abstract.pdf">Graphical abstract</a><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce/configuration">Code</a></div>
+          <div class="links"><a href="course/report-source/paper.pdf">PDF <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="course/">Study details</a><a href="course/demo.html">Demo</a><a href="course/graphical-abstract.pdf">Graphical abstract</a><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce/configuration">Code</a></div>
         </div>
       </article>
       <article>
@@ -93,6 +93,19 @@
           <div class="links"><a href="paper/paper.pdf">PDF <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="paper/">Study details</a><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab">Data</a><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce">Code</a></div>
         </div>
       </article>
+    </section>
+    <section id="video" class="film" aria-labelledby="video-title">
+      <div>
+        <p class="kicker">Video abstract · 1 min 20 sec</p>
+        <h2 id="video-title">Why two notes matter</h2>
+        <p>A library opens at nine. When does it close? One missing fact explains why a computer can find the right text and still miss the answer.</p>
+        <div class="links"><a href="video/abstract.mp4" download="Evidence-Under-Budget.mp4">Download MP4 ↓</a><a href="video/abstract.vtt" download>English captions ↓</a></div>
+        <small>English captions included. Narrated with Kokoro.</small>
+      </div>
+      <video controls playsinline preload="none" width="1920" height="1080" aria-label="Evidence Under Budget, both studies explained in English" poster="video/poster.jpg">
+        <source src="video/abstract.mp4" type="video/mp4">
+        <track src="video/abstract.vtt" kind="captions" srclang="en" label="English">
+      </video>
     </section>
     <section class="notes" id="artifacts" aria-label="Research notes">
       <details>
@@ -107,6 +120,6 @@
       </section>
     </section>
   </main>
-  <footer><span>Yahya Efe Kuruçay</span><a href="https://github.com/efekurucay/evidence-under-budget/blob/main/CITATION.cff">Cite this work ↗</a></footer>
+  <footer><span>Yahya Efe Kuruçay</span><a href="https://github.com/efekurucay/evidence-under-budget/blob/main/CITATION.cff">Cite the software ↗</a></footer>
 </body>
 </html>

@@ -4,9 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Choosing one local language model configuration under memory and latency constraints. CSE 413 optimization study, slides, replay and demo.">
-  <title>Study 01 · Model configuration · Evidence Under Budget</title>
+  <title>Choosing a Local Language Model Configuration Under Memory and Latency Constraints · Yahya Efe Kuruçay</title>
+  <link rel="canonical" href="https://efekurucay.com/evidence-under-budget/course/">
+  <meta name="author" content="Yahya Efe Kuruçay">
   <link rel="icon" href="../mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../style.css?h=98a8e7447ebd">
+  <link rel="stylesheet" href="../style.css?h=e74681c2daa6">
 </head>
 <body>
   <header class="masthead">
@@ -18,9 +20,19 @@
     <section class="intro">
       <p class="kicker">Study 01 &nbsp; / &nbsp; CSE 413 · Optimization Theory and Applications</p>
       <h1>Choosing a Local Language Model Configuration Under Memory and Latency Constraints</h1>
-      <p class="lede">A device must run one setting for a full session. Which model, context length and GPU allocation give the most accurate answers within memory and latency limits?</p>
-      <div class="actions"><a class="button" href="report-source/paper.pdf">Read the paper ↗</a><a class="button quiet" href="demo.html">Try the optimizer →</a></div>
+      <p class="author"><a href="https://efekurucay.com/">Yahya Efe Kuruçay</a> · 2026</p>
+      <p class="lede">In 100 search replays, our method found the best score within the device limits 75 times. Random search found it 61 times.</p>
+      <div class="actions"><a class="button" href="report-source/paper.pdf">Read the paper ↗</a><a class="button quiet" href="demo.html">Try the optimizer →</a><a class="button quiet" href="#cite">Cite this paper ↓</a></div>
     </section>
+    <figure class="result" aria-labelledby="result-title">
+      <h2 id="result-title">Reaching the best score in five minutes</h2>
+      <p>Searches that reached the best feasible accuracy, out of 100</p>
+      <div class="bars">
+        <div class="bar-row"><span>Random search</span><span class="bar" aria-hidden="true"><i style="width:61%"></i></span><strong>61</strong></div>
+        <div class="bar-row"><span>Structured cost-aware search</span><span class="bar" aria-hidden="true"><i style="width:75%"></i></span><strong>75</strong></div>
+      </div>
+      <figcaption>Both methods had 300 seconds of recorded test time. The 14 extra successes measure how often search found a top setting. They do not establish faster inference or better answers.</figcaption>
+    </figure>
     <section class="details">
       <div>
         <h2>One decision, 18 settings</h2>
@@ -33,8 +45,23 @@
         <li><a href="slides.pdf"><strong>Presentation ↗</strong><span>Ten slides covering the experiment and live demo.</span></a></li>
         <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce/configuration"><strong>Replay the search ↗</strong><span>Recompute the comparison from 18 recorded profiles.</span></a></li>
         <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/docs/course/report-source"><strong>Paper source ↗</strong><span>IEEE manuscript, measured tables and figures.</span></a></li>
+        <li><a href="../#video"><strong>Watch the video abstract →</strong><span>Both studies explained in 80 seconds.</span></a></li>
       </ul>
     </section>
+    <section id="cite" class="citation" aria-labelledby="citation-title">
+      <div>
+        <h2 id="citation-title">Cite this paper</h2>
+        <button type="button" hidden aria-live="polite">Copy BibTeX</button>
+      </div>
+      <pre><code>@misc{kurucay2026configuration,
+  author = {Kuruçay, Yahya Efe},
+  title  = {{Choosing a Local Language Model Configuration Under Memory and Latency Constraints}},
+  year   = {2026},
+  note   = {CSE 413 course project},
+  url    = {https://efekurucay.com/evidence-under-budget/course/}
+}</code></pre>
+    </section>
+    <script src="../citation.js"></script>
   </main>
   <footer><span>Yahya Efe Kuruçay</span><a href="../">← Both studies</a></footer>
 </body>
