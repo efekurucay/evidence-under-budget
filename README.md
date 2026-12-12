@@ -1,10 +1,25 @@
 # Evidence Under Budget
 
-**Selecting source evidence for small local language models.** Research by Yahya Efe Kuruçay.
+Two studies of small local language models by **Yahya Efe Kuruçay**. One asks which configuration fits a device. The other asks which source passages fit a reader's context. The studies use separate workloads and measure different outcomes.
 
-[Project site](https://efekurucay.com/evidence-under-budget/) · [Research manuscript](docs/paper/paper.pdf) · [Download research package](https://github.com/efekurucay/evidence-under-budget/releases/download/manuscript/Evidence-Under-Budget.zip) · [One-figure summary](docs/paper/figures/share.png) · [Experiment results](lab/)
+[Project overview](https://efekurucay.com/evidence-under-budget/) · [Türkçe özet](https://efekurucay.com/evidence-under-budget/#turkish-summary) · [Reproduction guide](reproduce/) · [Citation](CITATION.cff)
 
-## Research question
+| Study | Read | Explore | Reproduce |
+| --- | --- | --- | --- |
+| **01 · Model configuration** · CSE 413 | [Paper](docs/course/report-source/paper.pdf) · [Graphical abstract](docs/course/graphical-abstract.pdf) | [Interactive demo](https://efekurucay.com/evidence-under-budget/course/demo.html) · [Slides](docs/course/slides.pdf) | [Search policies](reproduce/configuration/) · [18 measured profiles](docs/course/measurements.js) |
+| **02 · Evidence selection** · Research manuscript | [Paper](docs/paper/paper.pdf) · [Main figure](docs/paper/figures/share.png) | [Paired results](lab/) · [Study 02 package](https://github.com/efekurucay/evidence-under-budget/releases/download/manuscript/Evidence-Under-Budget.zip) | [Exact selectors](reproduce/) · [Outcome calculator](lab/paper_results.py) |
+
+## Study 01 · Which setting fits the device?
+
+[Choosing a Local Language Model Configuration Under Memory and Latency Constraints](https://efekurucay.com/evidence-under-budget/course/)
+
+One setting must serve the entire session. We measured 18 combinations of model, context length and GPU offload. With an 8 GiB process memory limit and a 10-second p95 latency limit, the exact selector chose the predefined baseline, Gemma E2B with 2,048 tokens and full GPU offload. Accuracy was **88.9%** on held-out tasks and **72.2%** on rewritten cases.
+
+How much measurement is needed to find the best feasible accuracy? At a recorded budget of 300 seconds, structured cost-aware search reached it in **75/100** runs and random search in **61/100**. The paired 95% bootstrap interval for the difference was +8 to +21 percentage points across seeds. This is exploratory replay on one device. Live speedup remains untested.
+
+## Study 02 · Which passages reach the reader?
+
+[Where Evidence Is Lost in Small-Model QA](https://efekurucay.com/evidence-under-budget/paper/)
 
 Search can find all the evidence for a question and still leave key passages out of the model’s input. This study measures where evidence drops out and whether supplying it leads to better answers from a small language model.
 
@@ -18,15 +33,11 @@ On 20 exposed reader pairs, supplying annotated evidence raised answer token F1 
 
 On four public budget reports, binding both operands directly to their PDF cells increased exact year-over-year answers from **3/20 to 20/20**. In a separate isolated Tiro backend check, keeping verified rows increased valid document citations from **27/35 to 34/35**. The PDF results cover one report family and typed queries. [Methods, paired results and replay code](lab/numeric/)
 
-## Project contents
+## Repository map
 
-| Path | Contents |
-| --- | --- |
-| `docs/paper/` | Research manuscript, TeX and vector figures. |
-| `lab/` | Paired evidence selection, packing and reader outcomes, with offline result calculators. |
-| `reproduce/` | Two exact selectors and standalone enumeration checks on synthetic fixtures. |
-| `docs/course/` | CSE 413 report, slides and offline configuration-selection demo. The course study chooses model settings under memory and latency limits. |
+- [docs/course/](docs/course/) holds the first paper, presentation, graphical abstract and offline demo.
+- [docs/paper/](docs/paper/) holds the second manuscript, TeX source and figures.
+- [reproduce/](reproduce/) contains executable checks for both studies.
+- [lab/](lab/) contains the evidence-selection records, reader audits and [numeric answer experiments](lab/numeric/).
 
-The manuscript describes data provenance, external model roles and automated evaluation. QASPER source data is available from the [dataset authors](https://huggingface.co/datasets/allenai/qasper). This release contains aggregate results, selected per-case metrics, code, and demonstration fixtures. Tiro is an application context discussed in the research.
-
-If you cite the work, see [CITATION.cff](CITATION.cff).
+The public materials contain measured profiles and selected outcome records. Raw device logs and the identified course submission stay private. Automated reviewer judgments are labeled separately from human annotations. The QASPER dataset is available from the [dataset authors](https://huggingface.co/datasets/allenai/qasper).

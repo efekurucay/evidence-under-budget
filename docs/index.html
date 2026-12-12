@@ -3,87 +3,70 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A QASPER case study of where evidence is lost between retrieval, context selection and answers from a small local model.">
+  <meta name="description" content="Two studies of local model configuration and evidence selection under memory, latency and token limits.">
   <meta property="og:title" content="Evidence Under Budget">
-  <meta property="og:description" content="More questions found complete evidence in retrieval. The same questions kept it in the final context.">
-  <meta property="og:image" content="https://efekurucay.com/evidence-under-budget/paper/figures/share.png">
-  <meta property="og:image:alt" content="Depth 20 and 40 retrieve full annotated evidence for 44 and 53 of 60 questions. Final contexts cover the same 31 questions at both depths.">
-  <meta name="theme-color" content="#f6f3eb">
-  <title>Evidence Under Budget</title>
+  <meta property="og:description" content="Two decisions for small language models. What can the device run? What evidence reaches the model?">
+  <meta name="theme-color" content="#f7f6ef">
+  <title>Evidence Under Budget · Yahya Efe Kuruçay</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="shell masthead">
-    <a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span> Evidence Under Budget</a>
-    <nav aria-label="Main navigation">
-      <a href="#findings">Findings</a>
-      <a href="course/">Course</a>
-      <a href="https://github.com/efekurucay/evidence-under-budget">GitHub ↗</a>
-    </nav>
+    <a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span>Yahya Efe Kuruçay</a>
+    <nav aria-label="Main"><a href="#findings">Studies</a><a href="#turkish-summary" lang="tr">Türkçe</a><a href="https://github.com/efekurucay/evidence-under-budget">GitHub ↗</a></nav>
   </header>
   <main class="shell">
-    <section class="hero" aria-labelledby="title">
-      <div class="hero-copy">
-        <p class="kicker">Independent research by Yahya Efe Kuruçay</p>
-        <h1 id="title">Evidence<br>Under <em>Budget</em></h1>
-        <p class="lede">A small language model can miss evidence even when search finds it. We track what gets left out when only a few passages fit.</p>
-        <div class="actions">
-          <a class="button" href="paper/paper.pdf">Read the manuscript <span aria-hidden="true">↗</span></a>
-          <a class="inline" href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce">Reproduce the checks <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <figure class="diagram">
-        <div class="figure-title">Three places to measure evidence loss</div>
-        <div class="flow">
-          <div class="flow-label">Retrieved candidate pool</div>
-          <div class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="arrow" aria-hidden="true">↓</div>
-          <div class="budget">
-            <div class="flow-label">Selected passages within 1,024 tokens</div>
-            <div class="blocks" aria-hidden="true"><i></i><i></i><i></i></div>
-          </div>
-          <div class="arrow" aria-hidden="true">↓</div>
-          <div class="flow-label reader">Answer from a small local reader</div>
-        </div>
-        <figcaption>Compare which evidence survives selection and whether the reader uses it.</figcaption>
-      </figure>
+    <section class="hero">
+      <p class="kicker">Independent research &nbsp; / &nbsp; Small language models</p>
+      <h1>Evidence Under <em>Budget</em></h1>
+      <p class="lede">A local language model faces two limits. Memory and latency constrain which settings it can use. Context length constrains what it can read.</p>
     </section>
-    <section class="section findings" id="findings" aria-labelledby="findings-title">
+    <div class="studies" id="findings">
+      <section class="study">
+        <p class="kicker">Study 01 &nbsp; / &nbsp; Model configuration</p>
+        <h2><a href="course/">Which setting fits <br>the device?</a></h2>
+        <p>Choose one of 18 model, context and GPU settings. Maximize accuracy while keeping process memory within 8 GiB and p95 latency within 10 seconds.</p>
+        <figure class="chart">
+          <figcaption>Searches reaching the best feasible accuracy</figcaption>
+          <div class="bar-row"><span>Random</span><span class="bar" style="--fill:61%" aria-hidden="true"></span><strong>61/100</strong></div>
+          <div class="bar-row"><span>Structured</span><span class="bar" style="--fill:75%" aria-hidden="true"></span><strong>75/100</strong></div>
+          <p>300 seconds of recorded profiling time per run</p>
+        </figure>
+        <p>Accounting for measurement cost helped search reach the highest accuracy more often. The best setting matched the baseline on this device.</p>
+        <div class="actions"><a class="button" href="course/">Explore study 01 →</a><a class="inline" href="course/report-source/paper.pdf">Paper ↗</a><a class="inline" href="course/demo.html">Live demo ↗</a></div>
+      </section>
+      <section class="study evidence">
+        <p class="kicker">Study 02 &nbsp; / &nbsp; Evidence selection</p>
+        <h2><a href="paper/">Which passages <br>reach the reader?</a></h2>
+        <p>Search research papers for passages that support an answer. Track complete sets of evidence from search results into a 1,024-token context.</p>
+        <figure class="chart">
+          <figcaption>Questions with a complete evidence set</figcaption>
+          <div class="bar-row"><span>20 candidates</span><span class="bar" style="--fill:73.33%" aria-hidden="true"></span><strong>44/60</strong></div>
+          <div class="bar-row"><span>40 candidates</span><span class="bar" style="--fill:88.33%" aria-hidden="true"></span><strong>53/60</strong></div>
+          <div class="bar-row"><span>Final context</span><span class="bar" style="--fill:51.67%" aria-hidden="true"></span><strong>31/60</strong></div>
+        </figure>
+        <p>Searching deeper found all the evidence for nine more questions. After passage selection, the same 31 questions retained full evidence at both depths.</p>
+        <div class="actions"><a class="button" href="paper/">Explore study 02 →</a><a class="inline" href="paper/paper.pdf">Paper ↗</a><a class="inline" href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab">Data ↗</a></div>
+      </section>
+    </div>
+    <section class="section artifacts" id="artifacts" aria-labelledby="artifacts-title">
       <div>
-        <h2 id="findings-title">Finding evidence is only the first step</h2>
-        <p>For 60 questions from research papers, letting search return up to 40 passages instead of 20 found the full reference evidence for nine more questions. The model still received full evidence for the same 31 questions.</p>
-        <p>Across two groups of papers, most missing evidence that fit the overall budget would also have fit without increasing the token count of the selected passages. The tested swap rule recovered fewer full evidence sets, and the effect on fully supported answers remains uncertain.</p>
-      </div>
-      <figure class="chart">
-        <figcaption>Questions with a complete annotated evidence set</figcaption>
-        <div class="bar-row"><span>Pool at depth 20</span><span class="bar" style="--fill:73.33%" aria-hidden="true"></span><strong>44/60</strong></div>
-        <div class="bar-row"><span>Pool at depth 40</span><span class="bar" style="--fill:88.33%" aria-hidden="true"></span><strong>53/60</strong></div>
-        <div class="bar-row"><span>Final at either depth</span><span class="bar" style="--fill:51.67%" aria-hidden="true"></span><strong>31/60</strong></div>
-        <p>Final context is capped at 1,024 evidence tokens. <a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab#retrieval-depth-and-final-context">See paired results ↗</a></p>
-      </figure>
-    </section>
-    <section class="section" lang="tr" aria-labelledby="turkish-summary">
-      <h2 id="turkish-summary">Kısa Türkçe özet</h2>
-      <p>Aramayı genişletince tam kanıt bulunan soru sayısı 44’ten 53’e çıktı. Modelin önüne giden metinde ise aynı 31 soru tam kanıtı korudu. Bu çalışma, bulunan kanıtın metin seçimi sırasında nasıl kaybolduğunu ölçüyor. Modelin daha doğru cevap verdiğine dair kesin bir sonuç çıkmadı.</p>
-    </section>
-    <section class="section artifacts" aria-labelledby="artifacts-title">
-      <div>
-        <p class="kicker">Research artifacts</p>
-        <h2 id="artifacts-title">Read, cite and reproduce</h2>
+        <p class="kicker">Methods and data</p>
+        <h2 id="artifacts-title">Check the results</h2>
+        <p>The studies use separate workloads and metrics. Neither experiment measures the combined effect of model and passage selection.</p>
       </div>
       <ul class="artifact-list">
-        <li><a href="paper/paper.pdf"><strong>Research manuscript</strong><span>Where evidence is lost in small-model QA <b aria-hidden="true">↗</b></span></a></li>
-        <li><a href="https://github.com/efekurucay/evidence-under-budget/releases/download/manuscript/Evidence-Under-Budget.zip"><strong>Download the research package</strong><span>Paper, figures, paired data and offline checks <b aria-hidden="true">↗</b></span></a></li>
-        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab"><strong>Experiment results</strong><span>Paired outcomes and an offline results calculator <b aria-hidden="true">↗</b></span></a></li>
-        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab/numeric"><strong>Numeric answer follow-up</strong><span>PDF cell calculations, paired measurements and replay code <b aria-hidden="true">↗</b></span></a></li>
-        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce"><strong>Solver code and checks</strong><span>Compare both selectors with exhaustive search <b aria-hidden="true">↗</b></span></a></li>
-        <li><a href="course/"><strong>CSE 413 course materials</strong><span>Report, slides and offline configuration demo <b aria-hidden="true">→</b></span></a></li>
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce/configuration"><strong>01 &nbsp; Replay the model search ↗</strong><span>Six policies, three resource scenarios and 100 paired seeds.</span></a></li>
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce"><strong>02 &nbsp; Check the selectors ↗</strong><span>Exact solvers, paired records and offline checks.</span></a></li>
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab/numeric"><strong>Follow-up &nbsp; Table answers ↗</strong><span>Tests on financial questions and public budget reports.</span></a></li>
       </ul>
     </section>
+    <section class="section" lang="tr" id="turkish-summary">
+      <h2>Türkçe özet</h2>
+      <p>İlk çalışmada 18 model ayarını karşılaştırdık. Aynı süre bütçesiyle yaptığımız 100 denemede rastgele arama 61 kez, ölçüm maliyetini hesaba katan yapılandırılmış arama 75 kez en iyi doğruluğa ulaştı.</p>
+      <p>İkinci çalışmada, arama sonuçlarının sayısını 20’den 40’a çıkardık. Tam kanıt bulunan soru sayısı 44’ten 53’e yükseldi. Modele verilen metinde ise iki durumda da aynı 31 sorunun kanıtı eksiksizdi. Bu sonuç, aramayı genişletmenin tek başına neden yetmeyebileceğini gösteriyor.</p>
+    </section>
   </main>
-  <footer class="shell footer">
-    <span>Yahya Efe Kuruçay</span>
-    <a href="https://github.com/efekurucay/evidence-under-budget/blob/main/CITATION.cff">Citation information ↗</a>
-  </footer>
+  <footer class="shell footer"><span>Yahya Efe Kuruçay</span><a href="https://github.com/efekurucay/evidence-under-budget/blob/main/CITATION.cff">Citation information ↗</a></footer>
 </body>
 </html>

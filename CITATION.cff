@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite this research repository and indicate that the manuscript is a research draft."
+message: "Cite this repository for the software. Identify the model configuration course paper or evidence selection research manuscript when citing results."
 title: "Evidence Under Budget"
 type: software
 authors:

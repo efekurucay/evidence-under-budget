@@ -1,4 +1,10 @@
-# Reproduce the public artifacts
+# Reproduce the two studies
+
+## Study 1 · Model configuration
+
+[Replay all six policies](configuration/) with 18 recorded profiles. The [browser demo](https://efekurucay.com/evidence-under-budget/course/demo.html) uses the same measurements and checks 12 session decisions.
+
+## Study 2 · Evidence selection
 
 The standard-library check compares the exact budgeted-coverage and fractional selectors against independent enumeration of every subset on small synthetic inputs.
 
@@ -21,7 +27,9 @@ The default checks require only the Python standard library and the supplied CSV
 uv run --no-project --python 3.12 --with numpy==2.4.4 --with matplotlib==3.11.2 -- python -B reproduce/build_paper.py
 ```
 
-Build the manuscript and course documents with Tectonic.
+## Build the papers and slides
+
+Run Tectonic from each source directory.
 
 ```sh
 (cd docs/paper && tectonic paper.tex)
@@ -29,4 +37,4 @@ Build the manuscript and course documents with Tectonic.
 (cd docs/course/report-source && tectonic paper.tex)
 ```
 
-The manuscript build uses the supplied generated numerical macros and vector figures. Rebuilding the TeX source can use these artifacts without plotting dependencies. The [course demo](../docs/course/demo.html) checks its optimizer against 12 saved decisions when it opens. It uses recorded model configurations and runs without weights or API access.
+The manuscript build uses the supplied generated numerical macros and vector figures. Rebuilding the TeX source can use these artifacts without plotting dependencies.

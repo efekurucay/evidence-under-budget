@@ -2,8 +2,7 @@
 This extension was designed after inspecting the original development results.
 It is exploratory, not a preregistered superiority test. The original three
 methods remain in every comparison; their observations and timings are frozen.
-The decision remains a single configuration for a session. Tiro is an example
-consumer of the optimization output, not the definition of the research problem.
+Each session uses one configuration.
 
 \subsection{Separate objective and constraint models}
 The original penalized surrogate mixes a constraint failure with low quality.
@@ -15,7 +14,10 @@ uses noise variance 0.05 in normalized target units. Quality has prior mean
 $\log4$ and unit scale. These fixed choices are not calibrated probabilities
 of operational safety. Predictions can violate the natural bounds of accuracy.
 
-After three shared random initial evaluations, constrained acquisition is
+The surrogate and the three constrained Bayesian optimization (CBO)
+policies share the first three draws of each seeded random permutation.
+Local search can diverge after its first feasible observation. For CBO,
+the next evaluation maximizes
 \begin{equation}
 a(x)=\operatorname{EI}_Q(x)\Phi\!\left(\frac{\log T_{\max}-\mu_T}{s_T}\right)
 \Phi\!\left(\frac{\log M_{\max}-\mu_M}{s_M}\right).
@@ -79,6 +81,7 @@ check also covers this additional constraint.
 with the original 8 GiB and 10 s limits.}
 \input{output/session-table.tex}
 \end{table}
+For equal quality, the session selector favors lower amortized mean latency.
 These load measurements can benefit from filesystem caching and exclude full
 application startup and first-request prefill effects. They are not a measured
 cold model-switch cost. A routing policy would need to include unload/load

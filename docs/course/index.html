@@ -3,26 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CSE 413 course materials · Evidence Under Budget</title>
+  <meta name="description" content="Choosing one local language model configuration under memory and latency constraints. CSE 413 optimization study, slides, replay and demo.">
+  <title>Study 01 · Model configuration · Evidence Under Budget</title>
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
   <header class="shell masthead">
-    <a class="wordmark" href="../"><span class="mark" aria-hidden="true"></span> Evidence Under Budget</a>
-    <nav aria-label="Main navigation"><a href="https://github.com/efekurucay/evidence-under-budget">GitHub ↗</a></nav>
+    <a class="wordmark" href="../"><span class="mark" aria-hidden="true"></span>Evidence Under Budget</a>
+    <nav aria-label="Main"><a href="../paper/">Study 02 →</a><a href="https://github.com/efekurucay/evidence-under-budget">GitHub ↗</a></nav>
   </header>
   <main class="shell">
-    <section class="course-intro">
-      <p class="kicker">CSE 413 · Optimization Theory and Applications</p>
+    <section class="intro">
+      <p class="kicker">Study 01 &nbsp; / &nbsp; CSE 413 · Optimization Theory and Applications</p>
       <h1>Choosing a local model <em>configuration</em></h1>
-      <p class="lede">The course study selects among measured model configurations under memory and latency limits. The evidence-selection research uses a fixed reader and studies which source passages remain inside its token budget.</p>
+      <p class="lede">A device must run one setting for a full session. Which model, context length and GPU allocation give the most accurate answers within memory and latency limits?</p>
+      <div class="actions"><a class="button" href="report-source/paper.pdf">Read the paper ↗</a><a class="inline" href="demo.html">Try the optimizer →</a></div>
     </section>
-    <ul class="artifact-list">
-      <li><a href="report-source/paper.pdf"><strong>Course report</strong><span>Model configuration, evaluation and optimization <b aria-hidden="true">↗</b></span></a></li>
-      <li><a href="slides.pdf"><strong>Presentation</strong><span>Ten slides <b aria-hidden="true">↗</b></span></a></li>
-      <li><a href="demo.html"><strong>Offline configuration demo</strong><span>Change the session length and resource limits <b aria-hidden="true">→</b></span></a></li>
-    </ul>
+    <section class="section artifacts">
+      <div>
+        <h2>One decision, 18 settings</h2>
+        <p>We measured each combination on an Apple M5 with 16 GiB of memory. A binary variable selects one setting. Direct enumeration and a mixed-integer solver agreed on the best feasible accuracy.</p>
+        <p>Under an 8 GiB process memory limit and a 10-second p95 limit, the chosen setting matched the baseline. Gemma E2B with 2,048 tokens and full GPU offload scored 88.9% on held-out tasks and 72.2% on rewritten cases.</p>
+        <p>In the demo, change the session from 5 requests to 25. Spreading one model load over more requests makes a longer context affordable at the same mean latency limit.</p>
+      </div>
+      <ul class="artifact-list">
+        <li><a href="graphical-abstract.pdf"><strong>Graphical abstract ↗</strong><span>Decision, constraints and measured outcomes on one page.</span></a></li>
+        <li><a href="slides.pdf"><strong>Presentation ↗</strong><span>Ten slides covering the experiment and live demo.</span></a></li>
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce/configuration"><strong>Replay the search ↗</strong><span>Recompute the comparison from 18 recorded profiles.</span></a></li>
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/docs/course/report-source"><strong>Paper source ↗</strong><span>IEEE manuscript, measured tables and figures.</span></a></li>
+      </ul>
+    </section>
   </main>
-  <footer class="shell footer"><span>Yahya Efe Kuruçay</span><a href="../">Research overview →</a></footer>
+  <footer class="shell footer"><span>Yahya Efe Kuruçay</span><a href="../">← Both studies</a></footer>
 </body>
 </html>

@@ -23,7 +23,7 @@
     \scriptsize CSE 413 \hfill Yahya Efe Kuru\c{c}ay \hfill \insertframenumber\,/\,\inserttotalframenumber
   \end{beamercolorbox}%
 }
-\title{Measured Configuration Optimization for Local Language Models}
+\title{Choosing a Local Language Model Configuration Under Memory and Latency Constraints}
 \author{Yahya Efe Kuru\c{c}ay}
 
 \newcommand{\provenance}[1]{\par\vfill{\scriptsize\color{Muted}#1}\par}
@@ -37,9 +37,9 @@
 
 \begin{frame}[t]
   \vspace{0.52cm}
-  {\small\color{Teal}\textbf{Optimization Theory and Applications}}\par\medskip
-  {\LARGE\bfseries Measured configuration optimization\\[0.12cm]
-  for local language models}\par
+  {\small\color{Teal}\textbf{Evidence Under Budget / Study 1 / CSE 413}}\par\medskip
+  {\LARGE\bfseries Choosing a local model configuration\\[0.12cm]
+  under memory and latency constraints}\par
   \vspace{0.45cm}
   {\large Choose one model, context and GPU offload setting\\
   for a session under resource limits.}\par
@@ -68,7 +68,7 @@
     \end{itemize}
   \end{columns}
   \vspace{0.48cm}
-  \result{Tiro motivates the decision. A fixed setting stays loaded for a session.}
+  \result{One configuration stays loaded for the full session.}
   \provenance{Course report, Sec.\ III. Device under study is an Apple M5 with 16 GiB unified memory.}
 \end{frame}
 
@@ -106,7 +106,7 @@
   \vspace{0.27cm}
   \result{\textbf{Measured choice}\quad E2B, 2048 tokens, full GPU offload\\[0.10cm]
     91.7\% development accuracy \hfill 0.80 s p95 inference latency}
-  \provenance{Course report, Secs.\ III and VI. Independent solver checks also cover infeasible budgets.}
+  \provenance{Course report, Secs.\ III and VII. Independent solver checks also cover infeasible budgets.}
 \end{frame}
 
 \begin{frame}[t]{Three workloads, three roles}
@@ -124,7 +124,7 @@
   \par\vspace{0.25cm}
   Each workload balances English record lookup, Turkish payment aggregation
   and Turkish evidence-field extraction.
-  \provenance{Course report, Secs.\ IV--VI. 1,152 timed calls excluding warmups.}
+  \provenance{Course report, Secs.\ V--VII. 1,152 timed calls excluding warmups.}
 \end{frame}
 
 \begin{frame}[t]{Profiling changes the optimization problem}
@@ -144,7 +144,7 @@
   \]
   The structured variant groups quality by model and context. Resource
   predictions still use offload. Three shared initial evaluations seed the model.
-  \provenance{Course report, Sec.\ VI. The score uses separate predicted constraints and assumes their independence.}
+  \provenance{Course report, Sec.\ VII. The score uses separate predicted constraints and assumes their independence.}
 \end{frame}
 
 \begin{frame}[t]{Structured search led at 300 seconds}
@@ -160,7 +160,7 @@
     \item At 4 GiB and 0.75 s p95, cost-aware search hit in 49 runs and
           structured search hit in 48.
   \end{itemize}
-  \provenance{Course report, Sec.\ VI. Primary limits of 8 GiB and 10 s. Replay uses recorded profiling costs on fixed data.}
+  \provenance{Course report, Sec.\ VII. Primary limits of 8 GiB and 10 s. Replay uses recorded profiling costs on fixed data.}
 \end{frame}
 
 \begin{frame}[t]{Accuracy depends on the workload}
@@ -182,7 +182,7 @@
 
   On rewritten cases, all target records remained visible. Payment aggregation
   was the weakest task for both models.
-  \provenance{Course report, Sec.\ VI. Both fresh settings use 2048 tokens and full GPU offload.}
+  \provenance{Course report, Sec.\ VII. Both fresh settings use 2048 tokens and full GPU offload.}
 \end{frame}
 
 \begin{frame}[t]{Amortize one model load per session}
@@ -210,7 +210,7 @@
   \vspace{0.12cm}
   \begin{itemize}
     \item The optimizer recommends a feasible measured setting for a fixed session.
-    \item The local Tiro prototype checks host and model hashes before recommending a setting.
+    \item The exact selector chose the same setting as the predefined baseline.
     \item A representative workload is needed for each new use case. Process RSS
           measures part of device memory use.
   \end{itemize}
@@ -218,7 +218,7 @@
   \result{\textbf{Live demo}\quad Change the session length and mean-time budget
     to see when a measured setting becomes feasible.}
   \provenance{AI assistance disclosed in the report. Codex assisted with implementation, literature discovery,
-    analysis, drafting and slide preparation. Raw measurements and code accompany the report.}
+    analysis, drafting and slide preparation. The course submission includes raw measurements and code.}
 \end{frame}
 
 \end{document}

@@ -1,4 +1,6 @@
-# Experiment results
+# Study 02 · Evidence selection experiments
+
+[Project overview](../README.md) · [Manuscript](../docs/paper/paper.pdf) · [Study 01 model search](../reproduce/configuration/)
 
 These files let readers recalculate the headline counts from archived experiments. The CSVs preserve the pairing and all recorded cases. Case labels are release ordinals. The exports contain no source passages, questions, generated answers, original dataset IDs, reviewer rationales or execution logs.
 

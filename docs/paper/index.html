@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tracing evidence loss between retrieval, passage selection and answers on QASPER under a 1,024-token evidence budget.">
+  <meta property="og:image" content="https://efekurucay.com/evidence-under-budget/paper/figures/share.png">
+  <title>Study 02 · Evidence selection · Evidence Under Budget</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body class="evidence">
+  <header class="shell masthead">
+    <a class="wordmark" href="../"><span class="mark" aria-hidden="true"></span>Evidence Under Budget</a>
+    <nav aria-label="Main"><a href="../course/">← Study 01</a><a href="https://github.com/efekurucay/evidence-under-budget">GitHub ↗</a></nav>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <p class="kicker">Study 02 &nbsp; / &nbsp; Research manuscript</p>
+      <h1>Where <em>evidence</em> is lost in small-model QA</h1>
+      <p class="lede">Search can find every passage needed to answer a question. What happens when the reader has room for only 1,024 tokens of evidence?</p>
+      <div class="actions"><a class="button" href="paper.pdf">Read the paper ↗</a><a class="inline" href="figures/share.png">See the main finding ↗</a></div>
+    </section>
+    <section class="section artifacts">
+      <div>
+        <h2>From search to context</h2>
+        <p>On 60 QASPER questions, doubling search depth raised complete evidence sets from 44 to 53. The reader received complete sets for the same 31 questions at both depths.</p>
+        <p>For 20 of 22 feasible omissions, swapping passages could have recovered the missing evidence at no additional token cost. This calculation uses annotations that a real selector cannot see.</p>
+        <p>On a separate 100-paper sample the calibrated selector scored 28.79% paragraph F1 against 29.98% for the baseline. Evidence recovery and answer quality were evaluated separately.</p>
+      </div>
+      <ul class="artifact-list">
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/releases/download/manuscript/Evidence-Under-Budget.zip"><strong>Download study 02 ↗</strong><span>Manuscript, figures, paired records and offline checks.</span></a></li>
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab"><strong>Paired measurements ↗</strong><span>Selection, retrieval depth, packing and reader outcomes.</span></a></li>
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce"><strong>Solver code and checks ↗</strong><span>Compare the two selectors with exhaustive enumeration.</span></a></li>
+        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab/numeric"><strong>Numeric answer follow-up ↗</strong><span>Separate tests of table answers and document citations.</span></a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Yahya Efe Kuruçay</span><a href="../">← Both studies</a></footer>
+</body>
+</html>

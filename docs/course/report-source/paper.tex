@@ -3,8 +3,8 @@
 \usepackage{amsmath,amssymb,graphicx,booktabs,url}
 \input{output/metrics.tex}
 \input{output/fresh-metrics.tex}
-\title{Measured Configuration Optimization for Local Language Models:\\Quality, Context and GPU Offload under Resource Constraints}
-\author{\IEEEauthorblockN{Yahya Efe Kuru\c{c}ay}\IEEEauthorblockA{Optimization Term Project}}
+\title{Choosing a Local Language Model Configuration\\Under Memory and Latency Constraints}
+\author{\IEEEauthorblockN{Yahya Efe Kuru\c{c}ay}\IEEEauthorblockA{Evidence Under Budget | Study 1 | CSE 413}}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -21,18 +21,17 @@ extraction. Native model chat templates, deterministic labels, whole-record
 context truncation and native offload logs support an auditable comparison.
 Thirty-six development cases determine the configuration; seventy-two new cases
 with three timing passes assess the frozen selection and a predefined baseline.
-The selected configuration achieves \TestAccuracy{} held-out normalized accuracy
-with \TestLatency{} seconds p95 inference latency. We quantify case-level
-uncertainty, distinguish missing evidence from model errors, and compare search
-cost through explicitly labeled offline replay. An exploratory extension checks
-the exact selector against a mixed-integer solver, charges one model load per
-session, and validates two fixed settings on rewritten task templates. Model
-selection remains fixed within a session. The selected model's accuracy falls
-to \FreshAccuracy{} on the rewritten templates, exposing workload sensitivity.
-A tested Tiro integration exposes
-host-bound recommendations and partial offload settings. The results support
-workload-specific configuration selection, while remaining limited by synthetic
-data, two artifacts, one device, and process-RSS memory accounting.
+The selected setting matches the predefined baseline and achieves
+\TestAccuracy{} held-out accuracy at \TestLatency{} seconds p95 latency.
+A mixed-integer solver verifies the measured optimum. Under a 300-second
+recorded profiling budget, structured cost-aware search reaches the best
+feasible development accuracy in 75 of 100 paired runs, compared with 61
+for random search. This exploratory replay measures discovery on fixed
+data. It does not establish an online speedup. We also model one load per
+session and validate two settings on rewritten templates. The selected
+model's accuracy falls to \FreshAccuracy{}, highlighting the sensitivity
+of deployment recommendations to workload design. The study covers one
+device, two model artifacts and process-level memory measurements.
 \end{abstract}
 \begin{IEEEkeywords}
 constrained optimization, local language models, GPU offload, black-box search,
@@ -47,20 +46,19 @@ be the best feasible choice, and allocating a larger context is useful only
 when the application actually supplies additional relevant information. A
 configuration can be accurate yet too slow for the intended interaction.
 
-Tiro provides the motivating application: a local document assistant whose
-runtime already supports model selection, context configuration and accelerated
-inference. The production runtime can enlarge context or fall back to CPU to
-keep requests running. These behaviors are useful operationally but confound
-controlled comparisons unless they are detected. This project implements an
-independent experiment runner and transfers its validated measurements back to
-the application as a recommendation profile.
+A local document assistant illustrates the decision. Choosing the largest
+available model may leave too little memory for context. Conversely, allocating
+more context can preserve a record that contains the answer. We measure both
+whether the record reaches the model and whether the model returns the correct
+answer. This separates two reasons for poor performance that call for different
+engineering decisions.
 
 The contributions are: (1) an explicit constrained optimization model;
 (2) a reproducible bilingual workload and controlled inference protocol;
 (3) measured comparisons of exhaustive and budgeted search with auditable
 resource costs; (4) a held-out assessment with clustered uncertainty estimates;
-and (5) a tested application path for displaying measured recommendations and
-specifying partial offload. An exploratory extension adds separate constraint
+and (5) an exportable development profile for a local application.
+An exploratory extension adds separate constraint
 models, cost-aware acquisition, solver verification and a fixed-session loading
 constraint. We do not claim new optimization theory or legal
 reasoning capability. The purpose is to connect a computer-engineering decision
@@ -121,7 +119,8 @@ contains eighteen configurations. For a development workload $D$, define
 \begin{equation}
 \widehat Q(x)=\frac{1}{|D|}\sum_{d\in D}\mathbf 1\{N(y_{x,d})=a_d\},
 \end{equation}
-where $a_d$ is the generated answer and $N$ is the fixed normalization rule.
+where $y_{x,d}$ is the model output, $a_d$ is the reference label generated
+with case $d$, and $N$ is the fixed normalization rule.
 Each task contributes twelve cases, so the overall mean equally weights the
 three tasks. The deployed decision solves
 \begin{align}
@@ -236,8 +235,8 @@ human legal judgments or model-generated ground-truth labels are used.
 Documents contain eight or forty records. Targets appear at the beginning,
 middle or end. Two independently generated instances per task--length--position
 cell produce 36 development cases; four per cell produce 72 held-out cases.
-Independent random seeds prevent document overlap, but the template families
-are shared. Consequently the test estimates performance on new records from
+We generated the two sets with distinct seeds and verified that they share
+no complete documents. They share task templates. Consequently the test estimates performance on new records from
 this controlled distribution, not out-of-domain or unseen-template performance.
 
 The GGUF-native Jinja chat template renders the user instruction and question,
@@ -253,10 +252,9 @@ and periods, then case-folds the remaining string. Only a single
 integer, var, yok or unknown is accepted; explanations are not searched for
 an answer. Strict equality is retained as a secondary formatting measure.
 Evidence visibility and among-visible accuracy separate truncation failures
-from failures using retained information. This improves on the preserved pilot,
-where correct codes with trailing punctuation were counted as wrong. The
-expanded study changes several protocol elements, so its comparison with the
-pilot is not a causal ablation of chat templating alone.
+from failures using retained information. For example, a correct six-digit
+code followed by a period passes normalized matching but fails strict
+matching. An explanation containing the same code fails both checks.
 
 \subsection{Selection, baseline and uncertainty}
 The baseline is E2B with 2048 context and full GPU offload, fixed before the
@@ -368,22 +366,15 @@ non-monotonically with offload and context because mapped weights, caches and
 device allocations are accounted for differently. The experiment therefore
 does not establish a total-memory safety guarantee.
 
-\subsection{Application integration}
-Tiro now exposes a local recommendation endpoint backed by the measured
-development profile. The profile is checked against host identity, operating
-system and artifact SHA-256 values. Unavailable or changed model files are
-excluded. The settings screen can display the recommendation and its measured
-scope. The existing settings API additionally supports partial GPU-layer
-requests, returns the requested count and clears a previous layer override
-when the user switches model or performance mode. Tests cover infeasible
-budgets, stale artifacts, wrong-host profiles and settings persistence.
-
-The recommendation is informative rather than an implicit production change.
-Applying a configuration to a different task mix requires a representative
-profile. Production fallback and context growth still need to be monitored;
-otherwise the actual runtime may depart from the configuration that was
-measured. Keeping this boundary explicit makes the research artifact useful
-without presenting synthetic accuracy as application-level legal quality.
+\subsection{Using the measured profile}
+The analysis exports a development profile containing configuration
+identifiers, model hashes, measured accuracy, p95 latency and peak RSS.
+A local application can use these records to filter settings for a given
+budget. For example, Table~\ref{tab:sensitivity} shows that a 4 GiB budget
+with a 0.75 s latency limit selects E2B with 1,024 tokens and full offload.
+Relaxing the latency limit to 10 s allows the 2,048-token setting to win.
+This recommendation depends on the measured workload and hardware.
+Application integration and end-user performance are outside the evaluation.
 
 \input{report/extension.tex}
 
