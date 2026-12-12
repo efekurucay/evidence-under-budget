@@ -6,67 +6,89 @@
   <meta name="description" content="Two studies of local model configuration and evidence selection under memory, latency and token limits.">
   <meta property="og:title" content="Evidence Under Budget">
   <meta property="og:description" content="Two decisions for small language models. What can the device run? What evidence reaches the model?">
-  <meta name="theme-color" content="#f7f6ef">
+  <meta name="theme-color" content="#ffffff">
   <title>Evidence Under Budget · Yahya Efe Kuruçay</title>
+  <link rel="canonical" href="https://efekurucay.com/evidence-under-budget/">
+  <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="shell masthead">
-    <a class="wordmark" href="./"><span class="mark" aria-hidden="true"></span>Yahya Efe Kuruçay</a>
-    <nav aria-label="Main"><a href="#findings">Studies</a><a href="#turkish-summary" lang="tr">Türkçe</a><a href="https://github.com/efekurucay/evidence-under-budget">GitHub ↗</a></nav>
+  <header class="masthead">
+    <a class="wordmark" href="./"><svg aria-hidden="true" viewBox="0 0 24 24" class="logo"><path d="M3 6.5 12 2l9 4.5-9 4.4z" fill="#af9cff" stroke="none"/><path d="m3 11.7 9 4.5 9-4.5M3 17l9 4.5 9-4.5" stroke-width="2.5"/></svg>Evidence Under Budget</a>
+    <nav aria-label="Main"><a href="#findings">Papers</a><a href="./course/demo.html">Demo</a><a href="#turkish-summary" lang="tr">Türkçe</a></nav>
+    <a class="github" href="https://github.com/efekurucay/evidence-under-budget"><svg aria-hidden="true" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.3-3.2-.2-.3-.6-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.5 4.9 18.5 5.2 18.5 5.2c.7 1.7.3 2.9.1 3.2.8.9 1.3 1.9 1.3 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>GitHub</a>
   </header>
-  <main class="shell">
-    <section class="hero">
-      <p class="kicker">Independent research &nbsp; / &nbsp; Small language models</p>
-      <h1>Evidence Under <em>Budget</em></h1>
-      <p class="lede">A local language model faces two limits. Memory and latency constrain which settings it can use. Context length constrains what it can read.</p>
-    </section>
-    <div class="studies" id="findings">
-      <section class="study">
-        <p class="kicker">Study 01 &nbsp; / &nbsp; Model configuration</p>
-        <h2><a href="course/">Which setting fits <br>the device?</a></h2>
-        <p>Choose one of 18 model, context and GPU settings. Maximize accuracy while keeping process memory within 8 GiB and p95 latency within 10 seconds.</p>
-        <figure class="chart">
-          <figcaption>Searches reaching the best feasible accuracy</figcaption>
-          <div class="bar-row"><span>Random</span><span class="bar" style="--fill:61%" aria-hidden="true"></span><strong>61/100</strong></div>
-          <div class="bar-row"><span>Structured</span><span class="bar" style="--fill:75%" aria-hidden="true"></span><strong>75/100</strong></div>
-          <p>300 seconds of recorded profiling time per run</p>
-        </figure>
-        <p>Accounting for measurement cost helped search reach the highest accuracy more often. The best setting matched the baseline on this device.</p>
-        <div class="actions"><a class="button" href="course/">Explore study 01 →</a><a class="inline" href="course/report-source/paper.pdf">Paper ↗</a><a class="inline" href="course/demo.html">Live demo ↗</a></div>
-      </section>
-      <section class="study evidence">
-        <p class="kicker">Study 02 &nbsp; / &nbsp; Evidence selection</p>
-        <h2><a href="paper/">Which passages <br>reach the reader?</a></h2>
-        <p>Search research papers for passages that support an answer. Track complete sets of evidence from search results into a 1,024-token context.</p>
-        <figure class="chart">
-          <figcaption>Questions with a complete evidence set</figcaption>
-          <div class="bar-row"><span>20 candidates</span><span class="bar" style="--fill:73.33%" aria-hidden="true"></span><strong>44/60</strong></div>
-          <div class="bar-row"><span>40 candidates</span><span class="bar" style="--fill:88.33%" aria-hidden="true"></span><strong>53/60</strong></div>
-          <div class="bar-row"><span>Final context</span><span class="bar" style="--fill:51.67%" aria-hidden="true"></span><strong>31/60</strong></div>
-        </figure>
-        <p>Searching deeper found all the evidence for nine more questions. After passage selection, the same 31 questions retained full evidence at both depths.</p>
-        <div class="actions"><a class="button" href="paper/">Explore study 02 →</a><a class="inline" href="paper/paper.pdf">Paper ↗</a><a class="inline" href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab">Data ↗</a></div>
-      </section>
-    </div>
-    <section class="section artifacts" id="artifacts" aria-labelledby="artifacts-title">
-      <div>
-        <p class="kicker">Methods and data</p>
-        <h2 id="artifacts-title">Check the results</h2>
-        <p>The studies use separate workloads and metrics. Neither experiment measures the combined effect of model and passage selection.</p>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <p class="byline"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-1a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6v1"/></svg>Yahya Efe Kuruçay</p>
+      <h1 id="title">Evidence Under Budget</h1>
+      <p class="lede">How do memory and latency limits shape model choice? Which sources fit in the context window?</p>
+      <div class="actions">
+        <a class="button" href="#findings"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M9 12h6m-6 4h4"/></svg>Read the papers <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+        <a class="button quiet" href="course/demo.html">Try the demo <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17l-7-7m7 7-7 7"/></svg></a>
       </div>
-      <ul class="artifact-list">
-        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce/configuration"><strong>01 &nbsp; Replay the model search ↗</strong><span>Six policies, three resource scenarios and 100 paired seeds.</span></a></li>
-        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce"><strong>02 &nbsp; Check the selectors ↗</strong><span>Exact solvers, paired records and offline checks.</span></a></li>
-        <li><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab/numeric"><strong>Follow-up &nbsp; Table answers ↗</strong><span>Tests on financial questions and public budget reports.</span></a></li>
-      </ul>
     </section>
-    <section class="section" lang="tr" id="turkish-summary">
-      <h2>Türkçe özet</h2>
-      <p>İlk çalışmada 18 model ayarını karşılaştırdık. Aynı süre bütçesiyle yaptığımız 100 denemede rastgele arama 61 kez, ölçüm maliyetini hesaba katan yapılandırılmış arama 75 kez en iyi doğruluğa ulaştı.</p>
-      <p>İkinci çalışmada, arama sonuçlarının sayısını 20’den 40’a çıkardık. Tam kanıt bulunan soru sayısı 44’ten 53’e yükseldi. Modele verilen metinde ise iki durumda da aynı 31 sorunun kanıtı eksiksizdi. Bu sonuç, aramayı genişletmenin tek başına neden yetmeyebileceğini gösteriyor.</p>
+    <figure class="diagram" aria-label="Memory and latency limit model configuration. The context window limits evidence selection. Choose a study to see its results.">
+      <div class="inputs">
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx=".5"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>Memory</span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M10 2h4m-2 7v4l3 2m3-8 2-2"/></svg>Latency</span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M7 9h10M7 13h7M7 16h4"/></svg>Context</span>
+      </div>
+      <svg class="routes" viewBox="0 0 600 208" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <path id="left" d="M0 0V26Q0 64 38 64H260Q300 64 300 104" pathLength="100"/>
+          <path id="middle" d="M300 0V104" pathLength="100"/>
+          <path id="right" d="M600 0V26Q600 64 562 64H340Q300 64 300 104" pathLength="100"/>
+          <path id="first" d="M300 104Q300 144 260 144H138Q100 144 100 182V208" pathLength="100"/>
+          <path id="second" d="M300 104Q300 144 340 144H462Q500 144 500 182V208" pathLength="100"/>
+        </defs>
+        <g id="connections">
+          <use href="#left"/><use href="#middle"/><use href="#right"/>
+          <use href="#first"/><use href="#second"/>
+        </g>
+        <use class="pulse halo" href="#connections"/>
+        <use class="pulse" href="#connections"/>
+      </svg>
+      <span class="hub"><svg aria-hidden="true" viewBox="0 0 24 24" class="logo"><path d="M3 6.5 12 2l9 4.5-9 4.4z" fill="#af9cff" stroke="none"/><path d="m3 11.7 9 4.5 9-4.5M3 17l9 4.5 9-4.5" stroke-width="2.5"/></svg>EUB</span>
+      <div class="outputs">
+        <a href="course/">Model configuration <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="paper/">Evidence selection <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </figure>
+    <section class="papers" id="findings" aria-labelledby="papers">
+      <h2 id="papers">Research papers</h2>
+      <article>
+        <a class="preview" href="course/report-source/paper.pdf" aria-label="Open the configuration paper PDF"><img src="course/cover.png" width="619" height="800" alt=""></a>
+        <div>
+          <p class="kicker">Study 01 · CSE 413 · 7 pages</p>
+          <h3><a href="course/">Choosing a Local Language Model Configuration Under Memory and Latency Constraints</a></h3>
+          <p>Which of 18 settings gives the best accuracy within the device limits? With 300 seconds of recorded profiling time, structured search reached the best feasible accuracy in 75 of 100 runs. Random search did so in 61.</p>
+          <div class="links"><a href="course/report-source/paper.pdf">PDF <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="course/">Study details</a><a href="course/graphical-abstract.pdf">Graphical abstract</a><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce/configuration">Code</a></div>
+        </div>
+      </article>
+      <article>
+        <a class="preview" href="paper/paper.pdf" aria-label="Open the evidence selection paper PDF"><img src="paper/cover.png" width="619" height="800" alt=""></a>
+        <div>
+          <p class="kicker">Study 02 · Research manuscript · 5 pages</p>
+          <h3><a href="paper/">Where Evidence Is Lost in Small-Model QA</a></h3>
+          <p>Doubling search depth found complete evidence for 53 of 60 questions, up from 44. With a 1,024-token budget, the reader still received complete evidence for the same 31 questions.</p>
+          <div class="links"><a href="paper/paper.pdf">PDF <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="paper/">Study details</a><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab">Data</a><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce">Code</a></div>
+        </div>
+      </article>
+    </section>
+    <section class="notes" id="artifacts" aria-label="Research notes">
+      <details>
+        <summary>Methods and related experiments</summary>
+        <p>Each study uses a separate workload. The model search replays measurements from one device. The evidence study tracks passages and reader responses on QASPER. Neither measures the combined effect of both decisions.</p>
+        <div class="links"><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/reproduce">Reproduction guide <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="https://github.com/efekurucay/evidence-under-budget/tree/main/lab/numeric">Table question experiments <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+      </details>
+      <section id="turkish-summary" lang="tr">
+        <h2>Türkçe özet</h2>
+        <p>İlk çalışmada, bellek ve gecikme sınırları içinde en yüksek doğruluğu veren model ayarını aradık. Kayıtlı ölçümlerle yapılan 100 denemede, ölçüm maliyetini hesaba katan yapılandırılmış arama 75 kez, rastgele arama 61 kez en iyi doğruluğa ulaştı.</p>
+        <p>İkinci çalışmada arama sonuçlarını 20’den 40’a çıkardık. Eksiksiz kanıt bulduğumuz soru sayısı 44’ten 53’e yükseldi. Ancak modele verilen metinde her iki durumda da aynı 31 sorunun kanıtı eksiksiz kaldı.</p>
+      </section>
     </section>
   </main>
-  <footer class="shell footer"><span>Yahya Efe Kuruçay</span><a href="https://github.com/efekurucay/evidence-under-budget/blob/main/CITATION.cff">Citation information ↗</a></footer>
+  <footer><span>Yahya Efe Kuruçay</span><a href="https://github.com/efekurucay/evidence-under-budget/blob/main/CITATION.cff">Cite this work ↗</a></footer>
 </body>
 </html>

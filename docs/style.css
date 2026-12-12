@@ -1,74 +1,130 @@
+@font-face {
+  font-family: Manrope;
+  src: url("fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
 :root {
-  color-scheme: light;
-  --paper: #f7f6ef;
-  --ink: #172e3b;
-  --dim: #425462;
-  --rule: #b0bab7;
-  --accent: #096657;
-  --serif: "Baskerville", "Iowan Old Style", Georgia, serif;
-  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  --ink: #111113;
+  --gray: #61616a;
+  --line: #e6e6ed;
+  --purple: #6848cc;
+  font: 500 16px/1.6 Manrope, system-ui, sans-serif;
   color: var(--ink);
-  background: var(--paper);
-  scroll-padding-top: 1.5rem;
+  scroll-padding-top: 36px;
 }
-.evidence {--accent: #9c402b}
 * {box-sizing: border-box}
-body {margin: 0}
-a {color: inherit; text-underline-offset: .22em}
-a:focus-visible {outline: 2px solid var(--accent); outline-offset: 5px}
-a:hover {color: var(--accent)}
-.shell {width: min(1120px, calc(100% - 4rem)); margin-inline: auto}
-.masthead, .footer {display: flex; justify-content: space-between; align-items: center; gap: 1rem}
-.masthead {min-height: 4.8rem; border-bottom: 1px solid var(--ink)}
-.wordmark {display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; font-weight: 650; font-size: .95rem}
-.mark {width: 1rem; height: 1rem; background: linear-gradient(135deg, #096657 46%, transparent 46% 54%, #9c402b 54%); flex: none}
-nav {display: flex; gap: clamp(1rem, 3vw, 2.5rem); font-size: .92rem; align-items: center}
-nav a {text-decoration-thickness: 1px}
-.hero, .intro {padding: clamp(2.6rem, 5vw, 5rem) 0 3rem}
-p {color: var(--dim); line-height: 1.6; max-width: 48rem}
-.kicker {font-size: .76rem; letter-spacing: .13em; text-transform: uppercase; font-weight: 700; color: var(--accent); margin: 0 0 1rem}
-h1, h2 {font-family: var(--serif); font-weight: 500; line-height: .99; margin: 0; letter-spacing: -.048em}
-h1 {font-size: clamp(3.75rem, 9.2vw, 7.8rem)}
-h1 em {font-weight: 400; color: var(--accent)}
-h2 {font-size: clamp(2.4rem, 4.3vw, 3.95rem); margin-bottom: 1.2rem}
-h2 a {text-decoration: none}
-.intro {max-width: 57rem}
-.intro h1 {font-size: clamp(3.1rem, 7vw, 6rem); overflow-wrap: anywhere}
-.lede {font-size: clamp(1.08rem, 1.65vw, 1.35rem); line-height: 1.45; max-width: 49rem; margin: 1.3rem 0 0}
-.actions {display: flex; align-items: center; flex-wrap: wrap; gap: 1.35rem; font-size: .9rem; margin-top: 1.25rem}
-.button {display: inline-flex; align-items: center; padding: .85rem 1rem; background: var(--accent); color: white; text-decoration: none; font-weight: 650}
-.button:hover {color: white; background: var(--ink)}
-.inline {font-weight: 600}
-.studies, .artifacts {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 6rem)}
-.studies {row-gap: 0; padding-bottom: 3.2rem}
-.study {display: grid; grid-row: span 6; grid-template-rows: subgrid; border-top: 3px solid var(--accent); padding-top: 1.5rem}
-.study p:not(.kicker) {margin: 0 0 1.25rem}
-.study .actions {margin-top: .35rem}
-.chart {margin: .25rem 0 1.25rem; padding: 1.15rem; background: #fffef9; border: 1px solid #d3d9d4; font-variant-numeric: tabular-nums}
-.chart figcaption {font-weight: 650; margin-bottom: 1.15rem}
-.bar-row {display: grid; grid-template-columns: 7rem 1fr 3.4rem; align-items: center; gap: .55rem; margin-top: .7rem; font-size: .86rem}
-.bar-row strong {text-align: right}
-.bar {height: .87rem; background: linear-gradient(to right, var(--accent) var(--fill), #e6e9e5 var(--fill))}
-.study .chart p:not(.kicker) {font-size: .8rem; margin: .7rem 0 0}
-.section {border-top: 1px solid var(--ink); padding: 3.1rem 0}
-.section p:last-child {margin-bottom: 0}
-.artifact-list {list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule)}
-.artifact-list a {display: grid; gap: .35rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); text-decoration: none}
-.artifact-list a:hover strong {text-decoration: underline}
-.artifact-list strong {font-family: var(--serif); font-size: 1.42rem; line-height: 1.1}
-.artifact-list span {font-size: .9rem; color: var(--dim)}
-.footer {border-top: 1px solid var(--ink); padding: 1.4rem 0 2.4rem; color: var(--dim); font-size: .82rem; flex-wrap: wrap}
-@media (max-width: 790px) {
-  .shell {width: calc(100% - 2.5rem)}
-  .studies, .artifacts {grid-template-columns: minmax(0, 1fr); gap: 2rem}
-  .study {display: block; grid-row: auto}
-  .study h2 br {display: none}
-  .section {padding: 2.2rem 0}
+body {margin: 0; padding-top: 24px; background: radial-gradient(ellipse 550px 165px at 50% 44px,#eeecfd,transparent)}
+h1, h2, h3, p, figure {margin: 0}
+h1, h2, h3 {text-wrap: balance; line-height: 1.13; letter-spacing: -.04em}
+h1 {font-size: clamp(2.6rem, 5.5vw, 4.8rem); letter-spacing: -.058em; line-height: 1.07; margin: 23px 0 18px}
+h2 {font-size: clamp(1.7rem, 3vw, 2.1rem)}
+h3 {font-size: clamp(1.32rem, 2.6vw, 1.62rem); line-height: 1.22}
+p {color: var(--gray)}
+a {color: inherit; text-decoration: none}
+a:hover {text-decoration: underline; text-underline-offset: .25em}
+:focus-visible {outline: 3px solid #967ded; outline-offset: 4px}
+svg:not(.routes) {width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0}
+svg.logo {width: 24px; height: 24px}
+.masthead, nav, .actions, .links, footer {display: flex; align-items: center}
+.masthead, footer {width: min(1090px,92%); margin-inline: auto; justify-content: space-between}
+.masthead {height: 64px; padding: 8px 9px 8px 25px; background: var(--ink); color: white; border-radius: 40px; box-shadow: 0 9px 24px #10102814}
+.wordmark, .github, .button, .byline, .links a, .diagram span, .diagram a {display: inline-flex; align-items: center; justify-content: center; gap: 8px}
+.wordmark {font-size: 17px; font-weight: 730; letter-spacing: -.045em}
+nav {gap: 32px; color: #d0cfd6; font-size: 14px}
+.github, .button {font-weight: 720; font-size: 14px; border-radius: 32px; padding: 0 22px; height: 48px}
+.github {background: white; color: var(--ink); height: 46px}
+.github svg {stroke: none}
+.wordmark:hover, .button:hover, .github:hover, .diagram a:hover {text-decoration: none}
+.hero, .intro {width: min(940px,92%); text-align: center; margin: 54px auto 0}
+.byline, .diagram span, .diagram a {background: #fff; border: 1px solid var(--line); border-radius: 40px; font-weight: 660; color: #40404b; font-size: 13px; padding: 6px 14px; box-shadow: 0 3px 7px #15083905}
+.byline svg, .inputs svg, .outputs svg {color: var(--purple)}
+.lede {max-width: 565px; font-size: 18px; line-height: 1.55; text-wrap: balance; margin-inline: auto}
+.actions {justify-content: center; gap: 12px; margin-top: 27px; flex-wrap: wrap}
+.button {height: 50px; color: white; background: var(--ink); gap: 10px}
+.button:hover {background: #323237}
+.quiet {color: var(--ink); background: white; border: 1px solid var(--line)}
+.github:hover, .quiet:hover, .diagram a:hover {background: #f5f4fb}
+.diagram {width: min(900px,100%); margin: 54px auto 74px; height: 248px; position: relative; display: grid; place-items: center; isolation: isolate}
+.diagram::before {content: ""; position: absolute; inset: -50px max(-10vw,-110px); background: radial-gradient(#d9d6e8 1px,transparent 1.3px) center / 10px 10px; mask-image: radial-gradient(ellipse,#000 10%,transparent 71%); z-index: -1}
+.inputs, .outputs {position: absolute; width: 100%; display: grid; grid-template-columns: repeat(3,1fr); justify-items: center; z-index: 1}
+.inputs {top: 0}
+.outputs {bottom: 0; grid-template-columns: repeat(2,1fr); width: 88.8889%}
+.diagram .inputs span, .diagram a {height: 40px; padding-inline: 16px; box-shadow: 0 3px 15px #17163108}
+.diagram .hub {position: relative; background: var(--ink); border: 0; color: white; font-size: 21px; letter-spacing: -.04em; padding: 9px 22px; box-shadow: 0 0 0 6px #f2f0fa,0 8px 22px #31226c17}
+.outputs svg {width: 14px; height: 14px}
+.routes {position: absolute; width: 66.6667%; height: 208px; fill: none; stroke: #d1cce6; stroke-width: 1.45}
+.routes path {vector-effect: non-scaling-stroke}
+.pulse {stroke: #7759d8; stroke-width: 8px; stroke-linecap: round; stroke-dasharray: .01 99.99; stroke-dashoffset: -50}
+.halo {stroke: #ede9ff; stroke-width: 13px}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {animation: travel 5.6s linear infinite}
+  @keyframes travel {to {stroke-dashoffset: -150}}
 }
-@media (max-width: 520px) {
-  .masthead {padding: 1rem 0; align-items: flex-start; flex-direction: column}
-  .hero, .intro {padding: 2.4rem 0}
-  .actions {gap: .95rem}
-  .bar-row {grid-template-columns: 6.4rem 1fr 3.2rem; font-size: .8rem}
-  .chart {padding: .9rem}
+.papers, .notes, .details {width: min(820px,90%); margin: 0 auto}
+.papers h2 {padding-bottom: 25px}
+article, .details {display: grid; gap: 40px; align-items: center; border-top: 1px solid var(--line); padding: 40px 0}
+article {grid-template-columns: 160px 1fr}
+.preview img {display: block; width: 100%; height: auto; outline: 1px solid var(--line); box-shadow: 0 9px 25px #1e194011,0 2px 4px #1e194009; border-radius: 3px}
+.preview:hover img {outline-color: #a79acc}
+.kicker {color: var(--purple); font-size: 13px; font-weight: 700; margin-bottom: 10px}
+article p:not(.kicker), .notes p, .details p {font-size: 15px; line-height: 1.7; margin-top: 14px}
+.links {gap: 10px 22px; font-size: 14px; font-weight: 700; flex-wrap: wrap; margin-top: 18px}
+.links a {gap: 4px}
+.links a:first-child {color: var(--purple)}
+.links svg {width: 15px; height: 15px}
+details, .notes section, footer {border-top: 1px solid var(--line)}
+details {padding: 22px 0}
+summary {cursor: pointer; font-size: 15px; font-weight: 680}
+summary::marker {color: var(--purple)}
+.notes section {padding: 36px 0}
+.notes h2 {font-size: 1.4rem}
+footer {font-size: 13px; color: var(--gray); margin-top: 34px; padding: 24px 0 36px; flex-wrap: wrap; gap: 8px}
+.intro h1 {font-size: clamp(2.1rem,4.6vw,3.7rem)}
+.intro .lede {max-width: 660px}
+.details {margin-top: 64px; grid-template-columns: 1.25fr 1fr; align-items: start; width: min(960px,90%); gap: 64px}
+.artifact-list {margin: 0; padding: 0; list-style: none}
+.artifact-list a {display: grid; gap: 4px; padding: 18px 0; border-bottom: 1px solid var(--line)}
+.artifact-list li:first-child a {padding-top: 0}
+.artifact-list a:hover {text-decoration: none}
+.artifact-list a:hover strong {color: var(--purple)}
+.artifact-list span {font-size: 14px; color: var(--gray)}
+@media (max-width: 1120px) {
+  .diagram::before {inset-inline: 0}
+}
+@media (max-width: 760px) {
+  body {padding-top: 14px}
+  .masthead {height: 54px; padding: 6px 7px 6px 16px}
+  .wordmark {font-size: 15px; gap: 5px}
+  .wordmark .logo {width: 20px}
+  .github {height: 40px; font-size: 13px; padding-inline: 14px; gap: 6px}
+  nav {display: none}
+  .hero, .intro {margin-top: 42px}
+  .lede {font-size: 16px; max-width: 30rem}
+  .actions {margin-top: 23px; gap: 10px}
+  .button {font-size: 13px; padding-inline: 16px; gap: 7px; height: 46px}
+  .diagram {margin: 42px auto 54px}
+  .diagram .inputs span, .diagram a {font-size: 12px; padding-inline: 10px; gap: 5px}
+  .outputs {width: 100%}
+  .diagram .hub {font-size: 18px; padding: 8px 17px}
+  .details {grid-template-columns: 1fr; gap: 32px; margin-top: 42px}
+  article {grid-template-columns: 110px 1fr; gap: 25px; padding: 32px 0}
+}
+@media (max-width: 540px) {
+  h1 {font-size: clamp(2.65rem,11.8vw,3.55rem)}
+  .hero h1 {max-width: 8em; margin-inline: auto}
+  .lede {max-width: 23rem}
+  article {display: block}
+  .preview {float: right; width: 72px; margin: 4px 0 12px 15px}
+  .kicker {font-size: 12px}
+  .links {gap: 9px 15px; font-size: 13px}
+  .diagram .inputs span, .diagram a {font-size: 11px}
+  .inputs svg {width: 15px}
+  .outputs svg {display: none}
+  .actions .button:first-child svg:first-child:not(:only-child) {display: none}
+}
+@media (max-width: 360px) {
+  .wordmark {font-size: 13px}
+  .button {padding-inline: 13px}
+  .diagram .inputs span, .diagram a {padding-inline: 7px}
 }

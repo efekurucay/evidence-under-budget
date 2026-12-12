@@ -8,18 +8,19 @@
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-  <header class="shell masthead">
-    <a class="wordmark" href="../"><span class="mark" aria-hidden="true"></span>Evidence Under Budget</a>
-    <nav aria-label="Main"><a href="../paper/">Study 02 →</a><a href="https://github.com/efekurucay/evidence-under-budget">GitHub ↗</a></nav>
+  <header class="masthead">
+    <a class="wordmark" href="../"><svg aria-hidden="true" viewBox="0 0 24 24" class="logo"><path d="M3 6.5 12 2l9 4.5-9 4.4z" fill="#af9cff" stroke="none"/><path d="m3 11.7 9 4.5 9-4.5M3 17l9 4.5 9-4.5" stroke-width="2.5"/></svg>Evidence Under Budget</a>
+    <nav aria-label="Main"><a href="../#findings">Papers</a><a href="../course/demo.html">Demo</a><a href="../#turkish-summary" lang="tr">Türkçe</a></nav>
+    <a class="github" href="https://github.com/efekurucay/evidence-under-budget"><svg aria-hidden="true" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.3-3.2-.2-.3-.6-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.5 4.9 18.5 5.2 18.5 5.2c.7 1.7.3 2.9.1 3.2.8.9 1.3 1.9 1.3 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg>GitHub</a>
   </header>
   <main class="shell">
     <section class="intro">
       <p class="kicker">Study 01 &nbsp; / &nbsp; CSE 413 · Optimization Theory and Applications</p>
-      <h1>Choosing a local model <em>configuration</em></h1>
+      <h1>Choosing a Local Language Model Configuration Under Memory and Latency Constraints</h1>
       <p class="lede">A device must run one setting for a full session. Which model, context length and GPU allocation give the most accurate answers within memory and latency limits?</p>
-      <div class="actions"><a class="button" href="report-source/paper.pdf">Read the paper ↗</a><a class="inline" href="demo.html">Try the optimizer →</a></div>
+      <div class="actions"><a class="button" href="report-source/paper.pdf">Read the paper ↗</a><a class="button quiet" href="demo.html">Try the optimizer →</a></div>
     </section>
-    <section class="section artifacts">
+    <section class="details">
       <div>
         <h2>One decision, 18 settings</h2>
         <p>We measured each combination on an Apple M5 with 16 GiB of memory. A binary variable selects one setting. Direct enumeration and a mixed-integer solver agreed on the best feasible accuracy.</p>
@@ -34,6 +35,6 @@
       </ul>
     </section>
   </main>
-  <footer class="shell footer"><span>Yahya Efe Kuruçay</span><a href="../">← Both studies</a></footer>
+  <footer><span>Yahya Efe Kuruçay</span><a href="../">← Both studies</a></footer>
 </body>
 </html>
