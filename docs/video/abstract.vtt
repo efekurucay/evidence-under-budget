@@ -1,84 +1,166 @@
 WEBVTT
 
-00:00:00.500 --> 00:00:02.359
-When does the library close?
+00:00:00.500 --> 00:00:04.377
+Imagine you need to answer a question
+about a long document.
 
-00:00:02.719 --> 00:00:05.473
-One note says it opens at 9 a.m.
+00:00:04.417 --> 00:00:07.641
+You can share just a few lines. Which
+ones do you keep?
 
-00:00:05.543 --> 00:00:08.149
-Another says it stays open for 8 hours.
+00:00:08.441 --> 00:00:12.603
+Take a simple example. It’s 4 p.m. Is
+the library still open?
 
-00:00:08.219 --> 00:00:11.251
-Put them together, and you get 5 p.m.
+00:00:12.973 --> 00:00:17.106
+Your friend sends a photo. The library
+opens at 9 a.m.
 
-00:00:11.611 --> 00:00:14.163
-Now imagine a computer finds both notes,
+00:00:17.146 --> 00:00:19.026
+Can you tell if it's still open?
 
-00:00:14.203 --> 00:00:16.403
-but only gets to read the first one.
+00:00:19.826 --> 00:00:22.721
+It might close at 3 p.m. It might close
+at 6 p.m.
 
-00:00:16.473 --> 00:00:18.289
-It can't work out the answer.
+00:00:22.761 --> 00:00:26.425
+Look at the line the photo cut off. Open
+for 8 hours.
 
-00:00:18.649 --> 00:00:23.089
-We tested this problem on 60
-questions about research papers.
+00:00:26.464 --> 00:00:28.195
+Now, when does it close?
 
-00:00:23.159 --> 00:00:25.935
-We looked at 20 passages for each question.
+00:00:28.995 --> 00:00:32.752
+8 hours after 9 a.m. is 5 p.m. So you
+have an hour left.
 
-00:00:26.005 --> 00:00:29.463
-We found all the facts we
-needed for 44 questions.
+00:00:33.122 --> 00:00:35.698
+We wanted to know where facts like that
+get lost.
 
-00:00:29.533 --> 00:00:33.397
-Looking at 40 passages
-raised that number to 53.
+00:00:35.738 --> 00:00:39.687
+Does the search miss them, or do we leave
+them out when we shorten the text?
 
-00:00:33.467 --> 00:00:37.011
-But there was only room to show
-the computer a few passages.
+00:00:40.487 --> 00:00:44.470
+We checked 60 questions, each about a
+different research paper.
 
-00:00:37.081 --> 00:00:41.863
-Either way, it got every fact it
-needed for the same 31 questions.
+00:00:44.510 --> 00:00:48.600
+We compared the passages we found with
+the ones we actually kept.
 
-00:00:42.223 --> 00:00:44.487
-We also asked a different question.
+00:00:48.640 --> 00:00:52.901
+The top 20 passages had all the facts
+for 44 questions.
 
-00:00:44.557 --> 00:00:47.866
-Which settings give the most
-accurate answers on a laptop?
+00:00:52.941 --> 00:00:55.964
+With 40 passages, that rose to 53.
 
-00:00:48.226 --> 00:00:52.538
-We tested 18 settings. Each had
-to be fast enough and fit in memory.
+00:00:56.004 --> 00:00:59.241
+Then we kept up to 3 passages for each
+question.
 
-00:00:52.608 --> 00:00:56.600
-We used the recorded test times
-to replay a five-minute search.
+00:00:59.281 --> 00:01:01.716
+How many questions still had all the
+facts?
 
-00:00:56.960 --> 00:01:01.208
-Random search reached the best
-score in 61 out of 100 tries.
+00:01:02.516 --> 00:01:06.038
+31. Exactly the same questions both
+times.
 
-00:01:01.278 --> 00:01:05.441
-Our method learned from each test,
-and weighed how long the next one might take.
+00:01:06.408 --> 00:01:10.144
+So was there too little space, or did we
+pick the wrong passages?
 
-00:01:05.511 --> 00:01:09.012
-It reached the best score
-in 75 out of 100 tries.
+00:01:10.944 --> 00:01:15.824
+We used the answer key to check the 22
+cases where facts got lost.
 
-00:01:09.372 --> 00:01:11.572
-So we found the best setting more often.
+00:01:15.864 --> 00:01:19.719
+In 20 of them, the right passages could
+fit in the same space.
 
-00:01:11.642 --> 00:01:13.842
-It doesn't mean the answers got better.
+00:01:19.759 --> 00:01:23.495
+The hard part is picking those passages
+without the answer key.
 
-00:01:14.202 --> 00:01:16.103
-And for the library question?
+00:01:23.865 --> 00:01:28.318
+Now imagine you’re building an AI
+assistant that runs on your laptop.
 
-00:01:16.463 --> 00:01:19.005
-You still need both notes to get the answer.
+00:01:28.358 --> 00:01:32.234
+You ask it to look up a code in a file,
+or add up two payments.
+
+00:01:32.274 --> 00:01:36.748
+You want accurate answers, but your
+laptop has limited memory and time.
+
+00:01:36.788 --> 00:01:40.268
+Which language model should you choose,
+and how should you run it?
+
+00:01:41.068 --> 00:01:44.881
+We tested two sizes of Google's Gemma
+model on one Mac.
+
+00:01:44.921 --> 00:01:47.816
+We varied how much text the model could
+read at once.
+
+00:01:47.856 --> 00:01:51.434
+We also chose how much of the work to
+give the graphics chip.
+
+00:01:51.474 --> 00:01:54.314
+That gave us 18 ways to run the
+assistant.
+
+00:01:54.684 --> 00:01:59.307
+First, we ruled out any setup that took
+too long or used too much memory.
+
+00:01:59.347 --> 00:02:02.166
+Then we picked the one with the most
+correct answers.
+
+00:02:02.536 --> 00:02:05.866
+What if two models tie? Here's what
+happened in our tests.
+
+00:02:06.666 --> 00:02:11.503
+With the same space for text, both
+models got 33 out of 36 right.
+
+00:02:11.543 --> 00:02:16.324
+We chose the smaller model. It responded
+faster and used less memory.
+
+00:02:16.694 --> 00:02:19.995
+Could we find a top setup with just 5
+minutes of testing?
+
+00:02:20.035 --> 00:02:24.040
+We replayed the search using the time
+each test actually took.
+
+00:02:24.080 --> 00:02:28.703
+Picking at random reached the best score
+in 61 out of 100 tries.
+
+00:02:28.743 --> 00:02:33.068
+Our method used past scores and test
+times to choose what to try next.
+
+00:02:33.108 --> 00:02:36.716
+It reached the best score in 75 tries
+out of 100.
+
+00:02:37.086 --> 00:02:41.184
+We found a top setup more often. That
+doesn’t mean better answers.
+
+00:02:41.554 --> 00:02:45.653
+And even the best setup still needs both
+lines of that library sign.
